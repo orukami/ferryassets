@@ -1,0 +1,59 @@
+{
+  "name": "ferryassets",
+  "version": "0.1.0",
+  "description": "Ferry source assets to every place that needs them: encoded, resized or copied, with one cache shared by all git worktrees.",
+  "license": "MIT",
+  "keywords": [
+    "assets",
+    "avif",
+    "images",
+    "sync",
+    "cache",
+    "monorepo",
+    "xcassets"
+  ],
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "ferryassets": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "schema.json"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && node scripts/writeJsonSchema.mjs",
+    "tsc": "tsc --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "vitest run",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release": "pnpm build && changeset publish && git push --follow-tags"
+  },
+  "dependencies": {
+    "luxon": "^3.7.2",
+    "sharp": "^0.34.5",
+    "ts-pattern": "^5.9.0",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^2.31.1",
+    "@types/luxon": "^3.7.1",
+    "@types/node": "^22.14.0",
+    "@typescript-eslint/parser": "^8.46.0",
+    "@typescript/native": "npm:typescript@^7.0.2",
+    "eslint": "^9.37.0",
+    "eslint-plugin-import": "^2.32.0",
+    "prettier": "2.8.8",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "vitest": "^3.2.0"
+  },
+  "packageManager": "pnpm@9.3.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "volta": {
+    "node": "22.14.0"
+  }
+}

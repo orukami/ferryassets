@@ -1,0 +1,11 @@
+# Dependencies
+node_modules/
+# Build output (tsc), and the JSON Schema written from it
+dist/
+schema.json
+# Claude Code worktrees and personal settings
+.claude/worktrees/
+.claude/settings.local.json
+# macOS
+.DS_Store
+*.tsbuildinfo

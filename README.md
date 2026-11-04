@@ -1,0 +1,101 @@
+# ferryassets
+
+Ferry source assets to every place that needs them. Put a `ferryassets.json` next to your source files and say where they go: encoded to AVIF and resized for the web, copied as they are (logos, licenses, videos), or placed into an iOS app. One command runs every config in the repository.
+
+```bash
+npx ferryassets
+```
+
+```json
+{
+  "$schema": "https://unpkg.com/ferryassets/schema.json",
+  "outputs": [
+    { "type": "avif", "to": "../../apps/site/public/blog", "width": 1400, "quality": 85 },
+    { "type": "copy", "files": { "LICENSE": { "to": ["apps/site/public/LICENSE", "apps/docs/LICENSE"] } } }
+  ]
+}
+```
+
+## Why ferryassets
+
+- **Sources in one place.** The PNG, the logo or the license lives once, next to its config. Every app gets its own copy in the format and size it needs, and the copies stay out of git.
+- **Encoded once.** Every encoded file is cached under a hash of its source and settings. An unchanged image is copied out of the cache instead of being encoded again.
+- **One cache for every worktree.** The cache lives in the git common dir (`.git/ferryassets`), so the main checkout and all its worktrees share it. A new worktree builds its images in seconds.
+- **Branch-safe.** Two branches with different versions of the same image each find their own version in the shared cache, also when they build at the same time.
+- **Editor help.** The `$schema` gives completion and checks for every option.
+
+## Outputs
+
+| `type`        | What it does                                                                                                                                                                                             |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `avif`        | Encodes every image of the directory (`png`, `jpg`, `jpeg`, `webp`, `tiff`) to AVIF, optionally resized, with an optional generated TypeScript manifest (`src`, `width`, `height`, blurred placeholder). |
+| `copy`        | Copies listed files as they are to any number of targets.                                                                                                                                                |
+| `ios-catalog` | Places every PNG into an Xcode asset catalog, one imageset per image.                                                                                                                                    |
+| `ios-bundle`  | Places every PNG into a plain folder of an iOS app target, for `Bundle.main.url(forResource:)`.                                                                                                          |
+
+Paths in `avif` are relative to the config. Targets of `copy`, `ios-catalog` and `ios-bundle` are relative to the repository root, so every checkout writes into its own copy; an absolute path reaches another repository. `ios-catalog` and `ios-bundle` empty their target on every run.
+
+### avif
+
+```json
+{
+  "type": "avif",
+  "to": "../public/illustrations",
+  "width": 600,
+  "height": 600,
+  "fit": "contain",
+  "transparent": true,
+  "quality": 80,
+  "manifest": {
+    "path": "../src/generated/illustrations.ts",
+    "exportName": "illustrations",
+    "typeName": "Illustration",
+    "srcPrefix": "/illustrations/",
+    "lqip": true
+  }
+}
+```
+
+`files` limits the output to some of the sources (names without the extension), `stripNumberPrefix` drops a leading `12-` or `2026-01-31-` from the output name.
+
+## Cache
+
+| Where                   | Cache directory                                         |
+| ----------------------- | ------------------------------------------------------- |
+| `--cache-dir <dir>`     | that directory                                          |
+| `FERRYASSETS_CACHE_DIR` | that directory                                          |
+| inside git              | `<git common dir>/ferryassets`, e.g. `.git/ferryassets` |
+| outside git             | `node_modules/.cache/ferryassets`                       |
+
+The cache holds `cache.json` and one file per encoded result. Entries no run used for 30 days are removed.
+
+On CI, cache the directory between runs. With GitHub Actions:
+
+```yaml
+- uses: actions/cache@v4
+  with:
+    path: .git/ferryassets
+    key: ${{ runner.os }}-ferryassets-${{ hashFiles('**/ferryassets.json', '**/sources/**') }}
+    restore-keys: |
+      ${{ runner.os }}-ferryassets-
+```
+
+## Command line
+
+```
+ferryassets [--root <dir>] [--cache-dir <dir>]
+```
+
+`--root` defaults to the top of the current git checkout. From code:
+
+```ts
+import { ferryAssets, resolveCacheDir, resolveRootDir } from 'ferryassets';
+
+const rootDir = resolveRootDir({ cwd: process.cwd() });
+
+await ferryAssets({ rootDir, cacheDir: resolveCacheDir({ rootDir }) });
+```
+
+## License
+
+MIT
