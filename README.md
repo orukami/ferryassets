@@ -21,6 +21,7 @@ npx ferryassets
 - **Sources in one place.** The PNG, the logo or the license lives once, next to its config. Every app gets its own copy in the format and size it needs, and the copies stay out of git.
 - **Encoded once.** Every encoded file is cached under a hash of its source and settings. An unchanged image is copied out of the cache instead of being encoded again.
 - **One cache for every worktree.** The cache lives in the git common dir (`.git/ferryassets`), so the main checkout and all its worktrees share it. A new worktree builds its images in seconds.
+- **Same files on every machine.** AVIF encoders write different bytes on another CPU or thread count, even with the same version. `ferryassets.lock.json` records what each output was made from and which bytes it holds, so a committed output stays untouched on a Mac, Linux or Windows machine until its source or settings change.
 - **Branch-safe.** Two branches with different versions of the same image each find their own version in the shared cache, also when they build at the same time.
 - **Editor help.** The `$schema` gives completion and checks for every option.
 
@@ -68,6 +69,23 @@ Paths in `avif` are relative to the config. Targets of `copy`, `ios-catalog` and
 | outside git             | `node_modules/.cache/ferryassets`                       |
 
 The cache holds `cache.json` and one file per encoded result. Entries no run used for 30 days are removed.
+
+## Lock
+
+Every config with an `avif` output gets a `ferryassets.lock.json` next to it. Commit it. For each output file it records the hash of the source and settings and the hash of the bytes written:
+
+```json
+{
+  "version": 1,
+  "outputs": {
+    "../public/images": {
+      "hero.avif": { "source": "3f1c…", "output": "9a07…" }
+    }
+  }
+}
+```
+
+An output file that matches its lock entry, or the cached file, is kept as it is and nothing is encoded, also with an empty cache; the file then goes into the cache for other outputs with the same settings. The lock changes only when a source, a setting or the list of files does, so outputs that are not committed do not make it churn between machines.
 
 On CI, cache the directory between runs. With GitHub Actions:
 

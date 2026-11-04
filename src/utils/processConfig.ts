@@ -2,6 +2,7 @@ import { readFileSync } from 'fs';
 import { dirname, relative } from 'path';
 import { match } from 'ts-pattern';
 import { z } from 'zod';
+import { writeLock } from './writeLock';
 import { runAvifOutput } from '../outputs/runAvifOutput';
 import { runCopyOutput } from '../outputs/runCopyOutput';
 import { runIosBundleOutput } from '../outputs/runIosBundleOutput';
@@ -15,7 +16,7 @@ export type ProcessConfigArgs = {
   context: FerryContext;
 };
 
-// Runs the outputs a config lists, in the order they are written.
+// Runs the outputs a config lists, in the order they are written, then records what they placed in the lock.
 export const processConfig = async ({ configPath, context }: ProcessConfigArgs) => {
   const sourceDir = dirname(configPath);
   const parsed = configSchema.safeParse(JSON.parse(readFileSync(configPath, 'utf8')));
@@ -38,6 +39,8 @@ export const processConfig = async ({ configPath, context }: ProcessConfigArgs) 
         .exhaustive()),
     );
   }
+
+  writeLock({ sourceDir, results });
 
   return results;
 };

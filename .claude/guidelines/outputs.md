@@ -28,6 +28,7 @@ An output whose work is slow (encoding, transcoding) goes through the cache:
 
 - Its hash covers the source bytes, the output type and every setting that changes the result — never the output path, so outputs with the same settings share one cached file.
 - The file is written with `writeFileAtomic` to `getCacheFilePath({ cacheDir, hash })` and copied from there to the target, so a restored cache alone fills a fresh checkout.
+- Encoders are not byte-for-byte reproducible across CPUs and thread counts, so the target is not overwritten when it already holds the bytes its `ferryassets.lock.json` entry or the cache records (`placeImage`); it returns `lock: { to, fileName, entry }` per file, and `processConfig` writes the lock. A lock entry is replaced only when its source hash changes, never because this machine wrote other bytes.
 - It returns `{ reused, cache: { hash, entry } }`; `ferryAssets` merges the entries into the cache map. Data a manifest needs later (size, placeholder) goes into the entry, so a cached file is never decoded again.
 
 An output that only copies or writes small files (`copy`, the iOS outputs) skips the cache and returns `{ reused: false }` per file.

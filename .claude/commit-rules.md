@@ -23,6 +23,7 @@ Extends the global `commit-fast` skill.
 
 - When the staged change touches `src/` (not just tests or comments), `scripts/` or `package.json` in a way npm users get, a `.changeset/*.md` naming `'ferryassets'` must be staged too.
 - Missing one: write it yourself (`patch` for anything compatible, `minor` for a breaking change while below 1.0; one English line for the changelog), stage it together with the change and commit; name it in the report. This is the one file `/commit-fast` stages on its own.
+- A change that writes a different or additional file for the same config (e.g. a new lock file) is `minor` below 1.0.
 - A changeset describes only what is staged (`git diff --cached`), never changes still only in the working tree.
 - File name: `YYYY-MM-DD-HHMM_<what>.md` with `<what>` in kebab-case, e.g. `2026-11-04-1840_avif-keep-alpha.md`.
 - Never tag, bump versions or publish from this command. Releases are `pnpm version-packages` and `pnpm release`, run by the user.

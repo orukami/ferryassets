@@ -3,6 +3,10 @@ import { Duration } from 'luxon';
 export const constants = {
   // One config lives in each source directory, next to the files it ferries.
   CONFIG_NAME: 'ferryassets.json',
+  // Committed next to the config: what every encoded output was made from and which bytes it holds, so a
+  // machine whose encoder writes different bytes for the same source keeps the committed file.
+  LOCK_NAME: 'ferryassets.lock.json',
+  LOCK_VERSION: 1 as const,
   // The cache directory inside the git common dir, shared by the main checkout and every worktree.
   CACHE_DIR_NAME: 'ferryassets',
   CACHE_MAP_NAME: 'cache.json',
