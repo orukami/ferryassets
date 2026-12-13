@@ -3,6 +3,7 @@ import { dirname, relative } from 'path';
 import { match } from 'ts-pattern';
 import { z } from 'zod';
 import { writeLock } from './writeLock';
+import { runAndroidResOutput } from '../outputs/runAndroidResOutput';
 import { runAvifOutput } from '../outputs/runAvifOutput';
 import { runCopyOutput } from '../outputs/runCopyOutput';
 import { runIosBundleOutput } from '../outputs/runIosBundleOutput';
@@ -32,6 +33,7 @@ export const processConfig = async ({ configPath, context }: ProcessConfigArgs) 
   for (const output of parsed.data.outputs) {
     results.push(
       ...(await match(output)
+        .with({ type: 'android-res' }, (params) => runAndroidResOutput({ sourceDir, params, context }))
         .with({ type: 'avif' }, (params) => runAvifOutput({ sourceDir, params, context }))
         .with({ type: 'copy' }, (params) => runCopyOutput({ sourceDir, params, context }))
         .with({ type: 'ios-bundle' }, (params) => runIosBundleOutput({ sourceDir, params, context }))

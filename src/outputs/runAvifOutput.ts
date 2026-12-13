@@ -7,6 +7,7 @@ import { ManifestEntry } from '../types/ManifestEntry';
 import { listSourceFiles } from '../utils/listSourceFiles';
 import { placeImage } from '../utils/placeImage';
 import { readLock } from '../utils/readLock';
+import { stripNumberPrefix } from '../utils/stripNumberPrefix';
 import { writeManifest } from '../utils/writeManifest';
 
 export type RunAvifOutputArgs = {
@@ -29,7 +30,7 @@ export const runAvifOutput = async ({ sourceDir, params, context }: RunAvifOutpu
   const results = await Promise.all(
     sources.map(async (source) => {
       const { name } = parse(source);
-      const key = params.stripNumberPrefix ? name.replace(/^(\d{4}-\d{2}-\d{2}|\d+)-/, '') : name;
+      const key = params.stripNumberPrefix ? stripNumberPrefix({ name }) : name;
       const fileName = `${key}.avif`;
       const lockEntry = lock[fileName];
       const { hash, entry, outputHash, reused } = await placeImage({ sourcePath: resolve(sourceDir, source), targetPath: resolve(outputDir, fileName), params, context, lockEntry });

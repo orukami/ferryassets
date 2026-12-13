@@ -33,8 +33,9 @@ npx ferryassets
 | `copy`        | Copies listed files as they are to any number of targets.                                                                                                                                                |
 | `ios-catalog` | Places every PNG into an Xcode asset catalog, one imageset per image.                                                                                                                                    |
 | `ios-bundle`  | Places every PNG into a plain folder of an iOS app target, for `Bundle.main.url(forResource:)`.                                                                                                          |
+| `android-res` | Places every image flat into a `drawable-*` or `raw` folder of an Android app, as WebP or PNG with a snake_case resource name.                                                                           |
 
-Paths in `avif` are relative to the config. Targets of `copy`, `ios-catalog` and `ios-bundle` are relative to the repository root, so every checkout writes into its own copy; an absolute path reaches another repository. `ios-catalog` and `ios-bundle` empty their target on every run.
+Paths in `avif` are relative to the config. Targets of `copy`, `ios-catalog`, `ios-bundle` and `android-res` are relative to the repository root, so every checkout writes into its own copy; an absolute path reaches another repository. `ios-catalog` and `ios-bundle` empty their target on every run; `android-res` rewrites only the files of its own prefix.
 
 ### avif
 
@@ -58,6 +59,27 @@ Paths in `avif` are relative to the config. Targets of `copy`, `ios-catalog` and
 ```
 
 `files` limits the output to some of the sources (names without the extension), `stripNumberPrefix` drops a leading `12-` or `2026-01-31-` from the output name.
+
+### android-res
+
+```json
+{
+  "type": "android-res",
+  "to": "apps/android/app/src/main/res/drawable-nodpi",
+  "prefix": "app-illustrations",
+  "format": "webp",
+  "quality": 90,
+  "width": 1024,
+  "files": ["loading", "error"],
+  "stripNumberPrefix": false
+}
+```
+
+`to` is a `drawable-*` or `raw` folder directly in a `res` folder (use `raw` for files the code opens as bytes). `format` is `webp` (default) or `png`; a WebP is lossy at `quality`, and `100` means lossless. AVIF is not offered, because aapt2 does not take it as a drawable resource. `width` is the maximum width (never enlarged), `files` and `stripNumberPrefix` work as in `avif`.
+
+An Android resource name may contain only `[a-z0-9]` and `_`, so the name is `<prefix>-<file name without extension>` converted to snake_case: lowercased, every run of other characters becomes one `_`, and a name that starts with a digit gets a leading `_`. `app-illustrations` + `Thumbnail-Failed.png` becomes `app_illustrations_thumbnail_failed.webp`.
+
+Several configs may write into one folder. Each output owns only the files that start with its snake_case prefix and `_` (`app_illustrations_`): those are deleted and rewritten on every run, everything else in the folder, including its `.gitignore`, stays. Keep prefixes of outputs that share a folder from being a prefix of one another (`app` and `app-illustrations`). When two sources get the same resource name, the run fails and names both files.
 
 ## Cache
 
