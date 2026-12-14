@@ -3,6 +3,10 @@
   "version": "0.2.1",
   "description": "Ferry source assets to every place that needs them: encoded, resized or copied, with one cache shared by all git worktrees.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/orukami/ferryassets.git"
+  },
   "keywords": [
     "assets",
     "avif",
