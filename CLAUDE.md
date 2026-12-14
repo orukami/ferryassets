@@ -33,7 +33,6 @@ Read the guideline before working in its area:
 - `src/types/` – one type per file, most of them `z.infer` of a schema.
 - `src/utils/` – one function per file: config discovery, the cache, the lock, hashing, encoding, manifests.
 - `scripts/writeJsonSchema.mjs` – writes `schema.json` from the built config schema (`pnpm build`); gitignored, shipped to npm, referenced by `$schema`.
-- `PROGRESS.md` – what is done, the decisions taken and what is next.
 - `LICENSE` – MIT.
 
 ## Versions and releases

@@ -25,7 +25,6 @@ Check code, comments, the README and the JSON Schema descriptions (`.describe()`
 ## Code Comments
 
 - English, explaining why rather than what.
-- No `// TODO`; open work goes to `PROGRESS.md`.
 
 ## Package Manager
 
