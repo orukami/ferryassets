@@ -5,7 +5,7 @@
 - **ferryassets**, one lowercase word everywhere: prose, npm, the command, the config file (`ferryassets.json`) and the domain `ferryassets.com`. Never "FerryAssets", "Ferry Assets" or "ferry-assets".
 - The function is `ferryAssets()` (camelCase like every function); that is code, not the name.
 
-ferryassets is a command and a library that ferries source assets to every place that needs them: each source directory has a `ferryassets.json` listing its outputs (encode to AVIF, copy, place into an iOS app), encoded files are cached in the git common dir, shared by all worktrees, and a committed `ferryassets.lock.json` keeps outputs byte-identical across machines. `README.md` is the public README for GitHub and npm.
+ferryassets is a command and a library that ferries source assets to every place that needs them: each source directory has a `ferryassets.json` listing its outputs (encode to AVIF, copy, place into an iOS app), encoded files are cached in the git common dir, shared by all worktrees, and a committed `ferryassets.lock.json` keeps outputs byte-identical across machines. A project can add or replace output types with `defineOutput()` from `ferryassets/core` in a root `ferryassets.config.ts`. `README.md` is the public README for GitHub and npm.
 
 ## How we work
 
@@ -20,28 +20,33 @@ Read the guideline before working in its area:
 - `.claude/guidelines/common.md` – security review and typo checks, for every change.
 - `.claude/guidelines/typescript.md` – TypeScript: exports, one symbol per file, naming, constants, env.
 - `.claude/guidelines/validations.md` – zod schemas: where they live, the config schema and `schema.json`.
-- `.claude/guidelines/outputs.md` – output types: one schema, one params type, one `run…Output`, registration, the cache.
+- `.claude/guidelines/outputs.md` – output types: one package each, `defineOutput`, imports only from `ferryassets/core`, registration, the cache.
 - `.claude/guidelines/documentation.md` – `README.md`: what it covers, examples that run.
 - `.claude/workbench.md` – how the review workbench groups changes.
 
 ## Repository map
 
-- `src/cli.ts` – the `ferryassets` command; the only file that reads `process.env`.
-- `src/ferryAssets.ts` – one run: find the configs, run their outputs, update the cache map.
-- `src/outputs/` – one `run<Type>Output.ts` per output type. See `outputs.md`.
-- `src/schemas/` – zod schemas: the config (`configSchema.ts`, one schema per output type) the cache map and the lock.
-- `src/types/` – one type per file, most of them `z.infer` of a schema.
-- `src/utils/` – one function per file: config discovery, the cache, the lock, hashing, encoding, manifests.
-- `scripts/writeJsonSchema.mjs` – writes `schema.json` from the built config schema (`pnpm build`); gitignored, shipped to npm, referenced by `$schema`.
+A pnpm workspace. Only `ferryassets` is published; the other packages are private and bundled into it.
+
+- `libs/ferryassets/` – the npm package `ferryassets`: the command, `ferryAssets()`, `defineConfig`, the project config and the built-in output list. Built with tsup into one CommonJS `dist` with the private packages inside.
+  - `src/cli.ts` – the `ferryassets` command; the only file that reads `process.env`.
+  - `src/ferryAssets.ts` – one run: find the configs, run their outputs, update the cache map.
+  - `src/builtinOutputs.ts`, `src/schemas/configSchema.ts` – the built-in output types; a new one is added to both.
+  - `src/utils/loadProjectConfig.ts` – reads `ferryassets.config.ts` from the root with jiti (custom output types).
+  - `core/package.json` – points `ferryassets/core` at `dist/core.js` for resolvers that do not read `exports` (eslint-plugin-import, TypeScript `node10`).
+  - `scripts/writeJsonSchema.mjs` – writes `schema.json` from the built config schema (`pnpm build`); gitignored, shipped to npm, referenced by `$schema`.
+- `libs/core/` – `@ferryassets/core` (private), shipped as `ferryassets/core`: `defineOutput`, the types of a run and the helpers outputs share (source listing, the cache, the lock). Everything imports it as `ferryassets/core`; `paths` in `tsconfig.json`, the vitest alias and the tsup config map that name to its source.
+- `libs/output-<type>/` – one private package per output type (`@ferryassets/output-avif`, …). Written so the `src` folder works unchanged when copied into another project. See `outputs.md`.
+- `scripts/copyPackageFiles.mjs` – copies `README.md` and `LICENSE` into `libs/ferryassets` before a build, so npm ships them.
 - `LICENSE` – MIT.
 
 ## Versions and releases
 
-One package, versioned with Changesets (`.changeset/`). Below 1.0: `patch` for anything compatible, `minor` for a breaking change (a renamed option, a changed config shape, a different output for the same config).
+One published package, `ferryassets`, versioned with Changesets (`.changeset/`); the private packages are never versioned or tagged. Semantic versioning: `patch` for a fix, `minor` for a new compatible feature, `major` for a breaking change (a renamed option, a changed config shape, a different output for the same config, a changed export of `ferryassets` or `ferryassets/core`).
 
 1. Change the package and run `pnpm changeset` (or let `/commit-fast` write it for the staged change).
-2. When releasing, run `pnpm version-packages`: it bumps the version, writes `CHANGELOG.md` and deletes the used changesets. Commit it as exactly `[release] version packages`.
+2. When releasing, run `pnpm version-packages`: it bumps the version, writes `libs/ferryassets/CHANGELOG.md` and deletes the used changesets. Commit it as exactly `[release] version packages`.
 3. Log in to npm once (`npm login`, check with `npm whoami`).
-4. Run `pnpm release`: `pnpm build`, `changeset publish` (tags `v<version>`), then `git push --follow-tags`.
+4. Run `pnpm release`: `pnpm tsc`, `pnpm lint`, `pnpm test`, `pnpm build`, `changeset publish` (tags `ferryassets@<version>`), then `git push --follow-tags`.
 
 A release is run by hand, never by Claude unasked. `commit-fast` never bumps versions, tags or publishes.

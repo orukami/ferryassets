@@ -14,7 +14,11 @@
     "declaration": true,
     "lib": ["es2022"],
     "types": ["node"],
-    "rootDir": "src",
+    // Every package imports the output API as `ferryassets/core`, the way a copy of it in another project
+    // does. Inside the repository that name points at the source of libs/core.
+    "paths": {
+      "ferryassets/core": ["./libs/core/src/index.ts"]
+    },
     // Strict rules
     "noImplicitThis": true,
     "alwaysStrict": true,
@@ -26,6 +30,6 @@
     "noUnusedParameters": true,
     "noUnusedLocals": true
   },
-  "include": ["src"],
-  "exclude": ["dist", "node_modules"]
+  "include": ["libs/*/src", "*.config.mts", "libs/*/*.config.mts"],
+  "exclude": ["**/dist", "**/node_modules"]
 }

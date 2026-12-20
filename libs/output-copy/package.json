@@ -1,0 +1,14 @@
+{
+  "name": "@ferryassets/output-copy",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The copy output of ferryassets. Copies files as they are to any number of targets. Not published on its own: ferryassets bundles it.",
+  "license": "MIT",
+  "main": "src/index.ts",
+  "dependencies": {
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0"
+  }
+}

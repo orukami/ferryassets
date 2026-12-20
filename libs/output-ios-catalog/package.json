@@ -1,0 +1,15 @@
+{
+  "name": "@ferryassets/output-ios-catalog",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The ios-catalog output of ferryassets. Places PNGs into an Xcode asset catalog. Not published on its own: ferryassets bundles it.",
+  "license": "MIT",
+  "main": "src/index.ts",
+  "dependencies": {
+    "sharp": "^0.34.5",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0"
+  }
+}

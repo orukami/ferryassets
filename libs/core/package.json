@@ -1,0 +1,14 @@
+{
+  "name": "@ferryassets/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "What an output type is written with. Not published on its own: ferryassets ships it as ferryassets/core.",
+  "license": "MIT",
+  "main": "src/index.ts",
+  "dependencies": {
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0"
+  }
+}

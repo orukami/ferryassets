@@ -1,49 +1,20 @@
 {
-  "name": "ferryassets",
-  "version": "0.2.1",
-  "description": "Ferry source assets to every place that needs them: encoded, resized or copied, with one cache shared by all git worktrees.",
+  "name": "ferryassets-monorepo",
+  "private": true,
+  "version": "0.0.0",
   "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/orukami/ferryassets.git"
-  },
-  "keywords": [
-    "assets",
-    "avif",
-    "images",
-    "sync",
-    "cache",
-    "monorepo",
-    "xcassets"
-  ],
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
-  "bin": {
-    "ferryassets": "dist/cli.js"
-  },
-  "files": [
-    "dist",
-    "schema.json"
-  ],
   "scripts": {
-    "build": "rm -rf dist && tsc -p tsconfig.build.json && node scripts/writeJsonSchema.mjs",
+    "build": "node scripts/copyPackageFiles.mjs && pnpm --filter ferryassets run build",
     "tsc": "tsc --noEmit",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "test": "vitest run",
     "changeset": "changeset",
     "version-packages": "changeset version",
-    "release": "pnpm build && changeset publish && git push --follow-tags"
-  },
-  "dependencies": {
-    "luxon": "^3.7.2",
-    "sharp": "^0.34.5",
-    "ts-pattern": "^5.9.0",
-    "zod": "^4.3.6"
+    "release": "pnpm tsc && pnpm lint && pnpm test && pnpm build && changeset publish && git push --follow-tags"
   },
   "devDependencies": {
     "@changesets/cli": "^2.31.1",
-    "@types/luxon": "^3.7.1",
     "@types/node": "^22.14.0",
     "@typescript-eslint/parser": "^8.46.0",
     "@typescript/native": "npm:typescript@^7.0.2",
@@ -55,7 +26,7 @@
   },
   "packageManager": "pnpm@9.3.0",
   "engines": {
-    "node": ">=20"
+    "node": "22.14.0"
   },
   "volta": {
     "node": "22.14.0"

@@ -1,0 +1,16 @@
+{
+  "name": "@ferryassets/output-android-res",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The android-res output of ferryassets. Places images into a drawable-* or raw folder of an Android app. Not published on its own: ferryassets bundles it.",
+  "license": "MIT",
+  "main": "src/index.ts",
+  "dependencies": {
+    "sharp": "^0.34.5",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "vitest": "^3.2.0"
+  }
+}

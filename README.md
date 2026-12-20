@@ -1,6 +1,6 @@
 # ferryassets
 
-Ferry source assets to every place that needs them. Put a `ferryassets.json` next to your source files and say where they go: encoded to AVIF and resized for the web, copied as they are (logos, licenses, videos), or placed into an iOS app. One command runs every config in the repository.
+Ferry source assets to every place that needs them. Put a `ferryassets.json` next to your source files and say where they go: encoded to AVIF and resized for the web, copied as they are (logos, licenses, videos), or placed into an iOS or Android app. One command runs every config in the repository, and an output type it does not have you can write yourself.
 
 ```bash
 npx ferryassets
@@ -23,7 +23,7 @@ npx ferryassets
 - **One cache for every worktree.** The cache lives in the git common dir (`.git/ferryassets`), so the main checkout and all its worktrees share it. A new worktree builds its images in seconds.
 - **Same files on every machine.** AVIF encoders write different bytes on another CPU or thread count, even with the same version. `ferryassets.lock.json` records what each output was made from and which bytes it holds, so a committed output stays untouched on a Mac, Linux or Windows machine until its source or settings change.
 - **Branch-safe.** Two branches with different versions of the same image each find their own version in the shared cache, also when they build at the same time.
-- **Editor help.** The `$schema` gives completion and checks for every option.
+- **Editor help.** The `$schema` gives completion and checks for every option. An option the run does not know fails it, so a typo never goes unnoticed.
 
 ## Outputs
 
@@ -58,7 +58,7 @@ Paths in `avif` are relative to the config. Targets of `copy`, `ios-catalog`, `i
 }
 ```
 
-`files` limits the output to some of the sources (names without the extension), `stripNumberPrefix` drops a leading `12-` or `2026-01-31-` from the output name.
+`files` limits the output to some of the sources (names without the extension), `stripNumberPrefix` drops a leading `12-` or `2026-01-31-` from the output name. When two sources end up with the same output name (`hero.png` and `hero.jpg`, or `01-hero.png` and `02-hero.png` with `stripNumberPrefix`), the run fails and names both files.
 
 ### android-res
 
@@ -77,9 +77,9 @@ Paths in `avif` are relative to the config. Targets of `copy`, `ios-catalog`, `i
 
 `to` is a `drawable-*` or `raw` folder directly in a `res` folder (use `raw` for files the code opens as bytes). `format` is `webp` (default) or `png`; a WebP is lossy at `quality`, and `100` means lossless. AVIF is not offered, because aapt2 does not take it as a drawable resource. `width` is the maximum width (never enlarged), `files` and `stripNumberPrefix` work as in `avif`.
 
-An Android resource name may contain only `[a-z0-9]` and `_`, so the name is `<prefix>-<file name without extension>` converted to snake_case: lowercased, every run of other characters becomes one `_`, and a name that starts with a digit gets a leading `_`. `app-illustrations` + `Thumbnail-Failed.png` becomes `app_illustrations_thumbnail_failed.webp`.
+An Android resource name may contain only `[a-z0-9]` and `_`, so the name is `<prefix>-<file name without extension>` converted to `snake_case`: lowercased, every run of other characters becomes one `_`, and a name that starts with a digit gets a leading `_`. `app-illustrations` + `Thumbnail-Failed.png` becomes `app_illustrations_thumbnail_failed.webp`.
 
-Several configs may write into one folder. Each output owns only the files that start with its snake_case prefix and `_` (`app_illustrations_`): those are deleted and rewritten on every run, everything else in the folder, including its `.gitignore`, stays. Keep prefixes of outputs that share a folder from being a prefix of one another (`app` and `app-illustrations`). When two sources get the same resource name, the run fails and names both files.
+Several configs may write into one folder. Each output owns only the files that start with its `snake_case` prefix and `_` (`app_illustrations_`, also for a prefix written as `app_illustrations_` or `app-illustrations-`): those are deleted and rewritten on every run, everything else in the folder, including its `.gitignore`, stays. Keep prefixes of outputs that share a folder from being a prefix of one another (`app` and `app-illustrations`). When two sources get the same resource name, the run fails and names both files.
 
 ## Cache
 
@@ -120,20 +120,66 @@ On CI, cache the directory between runs. With GitHub Actions:
       ${{ runner.os }}-ferryassets-
 ```
 
+## Your own output types
+
+An output type is a zod schema of its settings and a `run` function, made with `defineOutput()` from `ferryassets/core`. The built-in ones are written the same way, each in its own folder of this repository (`libs/output-avif`, `libs/output-copy`, …). To change one, copy its `src` folder into your project and edit it; to add a new one, start from the closest one.
+
+```ts
+// tools/stamp/stampOutput.ts
+import { writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { defineOutput } from 'ferryassets/core';
+import { z } from 'zod';
+
+export const stampOutput = defineOutput({
+  schema: z.strictObject({
+    type: z.literal('stamp'),
+    to: z.string().describe('File to write, relative to the config file.'),
+    text: z.string(),
+  }),
+  run: async ({ sourceDir, params }) => {
+    writeFileSync(resolve(sourceDir, params.to), params.text);
+
+    return [{ reused: false }];
+  },
+});
+```
+
+List it in `ferryassets.config.ts` in the repository root (`.mts`, `.js` and `.mjs` work too). TypeScript runs as it is, without a build step, and `ferryassets` and `ferryassets/core` in it always mean the ferryassets that runs it, also when it is not installed in the root. `zod` and other packages it imports come from your project, so install zod where the config can find it (the root of a monorepo). The `.js` extension finds the `.ts` file and keeps the import valid for any `moduleResolution`:
+
+```ts
+// ferryassets.config.ts
+import { defineConfig } from 'ferryassets';
+import { stampOutput } from './tools/stamp/stampOutput.js';
+
+export default defineConfig({ outputs: [stampOutput] });
+```
+
+Every `ferryassets.json` can then use `{ "type": "stamp", "to": "VERSION", "text": "1.0" }`. An output with the `type` of a built-in one replaces it; two outputs with the same `type`, a misspelled key or a missing default export fail the run. Use `z.strictObject` like the built-in outputs, so a misspelled option in a `ferryassets.json` fails too.
+
+`run` gets the config's directory (`sourceDir`), the parsed settings (`params`) and the run (`context`: `rootDir`, `cacheDir`, `cacheMap`, `cacheNamespace`), and returns one result per file it wrote: `{ reused, cache?, lock? }`, checked by the run (`outputResultSchema`). When it throws, the run stops and names the config and the `type`. `ferryassets/core` also exports the helpers the built-in outputs use: `listSourceFiles`, `resolveInsideRoot` (for an output that empties its target), `stripNumberPrefix`, `writeFileAtomic`, `getCacheFilePath`, `hashFile`, `readLock` and `writeLock`.
+
+A copied output needs ferryassets 1.0 or later and the packages its `package.json` lists (`sharp`, `zod`). zod is a peer dependency of ferryassets (zod 4), so your schemas and the run use the same copy of it.
+
+An output that caches its files mixes `context.cacheNamespace` into its cache key, as `avif` does: outputs from `ferryassets.config.ts` get `project`, so a copy of `avif` never reuses or overwrites what the built-in one cached, also in other worktrees. When you change how a copy of `avif` encodes, set `ENCODER_ID` in its `constants.ts` to a new value (`'my-avif-1'`, then `'my-avif-2'`, …), so neither the cache nor `ferryassets.lock.json` keeps serving files of the old code.
+
+`schema.json` describes only the built-in output types, so an editor flags your own `type` in a `ferryassets.json`; the run itself checks it against your schema.
+
 ## Command line
 
 ```
 ferryassets [--root <dir>] [--cache-dir <dir>]
 ```
 
-`--root` defaults to the top of the current git checkout. From code:
+`--root` defaults to the top of the current git checkout; `ferryassets.config.ts` is read from there. From code:
 
 ```ts
-import { ferryAssets, resolveCacheDir, resolveRootDir } from 'ferryassets';
+import { ferryAssets, loadProjectConfig, resolveCacheDir, resolveRootDir } from 'ferryassets';
 
 const rootDir = resolveRootDir({ cwd: process.cwd() });
+const { outputs } = await loadProjectConfig({ rootDir });
 
-await ferryAssets({ rootDir, cacheDir: resolveCacheDir({ rootDir }) });
+await ferryAssets({ rootDir, cacheDir: resolveCacheDir({ rootDir }), outputs });
 ```
 
 ## License

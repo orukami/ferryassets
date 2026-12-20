@@ -10,6 +10,10 @@ Found a bug and know how to fix it? Open a pull request with the fix and a test 
 
 For a new output type or option, please open an issue first and describe **what** you want to ferry, **where** it should end up and the `ferryassets.json` you would like to write. A clear description is easier to fit into the design than a finished pull request.
 
+## Where things are
+
+A pnpm workspace: `libs/ferryassets` is the published package (the command and the run), `libs/core` is `ferryassets/core`, and every output type is its own package `libs/output-<type>`. Only `ferryassets` is published; the others are bundled into it.
+
 ## Before you push
 
 - Keep each pull request to one change, with a test when it changes behaviour.

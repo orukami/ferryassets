@@ -8,22 +8,24 @@ Extends the global `commit-fast` skill.
 
 ## Scopes
 
-- `[cli]` – `src/cli.ts`
-- `[core]` – `src/ferryAssets.ts`, config discovery, `src/index.ts`
+- `[cli]` – `libs/ferryassets/src/cli.ts`
+- `[runner]` – `libs/ferryassets/src/ferryAssets.ts`, config discovery, the project config, `libs/ferryassets/src/index.ts`
+- `[core]` – `libs/core` (`ferryassets/core`: `defineOutput`, shared types and helpers)
 - `[cache]` – the cache map, cache files, hashing, `resolveCacheDir`
-- `[avif]`, `[copy]`, `[ios-bundle]`, `[ios-catalog]` – one output type: its `src/outputs/run…Output.ts`, schema, params type and helpers only it uses
-- `[schema]` – `configSchema.ts`, `scripts/writeJsonSchema.mjs`
+- `[avif]`, `[copy]`, `[ios-bundle]`, `[ios-catalog]`, `[android-res]` – one output type: its package `libs/output-<type>`
+- `[schema]` – `configSchema.ts`, `libs/ferryassets/scripts/writeJsonSchema.mjs`
+- `[build]` – `libs/ferryassets/tsup.config.mts`, `scripts/`, the workspace setup
 - `[readme]` – `README.md`, `CONTRIBUTING.md`
 - `[claude]` – `CLAUDE.md`, `.claude/`
-- `[release]` – the commit `pnpm version-packages` makes (version, `CHANGELOG.md`, used-up `.changeset/*.md`), always exactly `[release] version packages`
+- `[release]` – the commit `pnpm version-packages` makes (version, `libs/ferryassets/CHANGELOG.md`, used-up `.changeset/*.md`), always exactly `[release] version packages`
 - `[eslint]`, `[typescript]`, `[gitignore]`, `[deps]` – tooling
 - Several: `[avif,cache]`
 
 ## Changesets
 
-- When the staged change touches `src/` (not just tests or comments), `scripts/` or `package.json` in a way npm users get, a `.changeset/*.md` naming `'ferryassets'` must be staged too.
-- Missing one: write it yourself (`patch` for anything compatible, `minor` for a breaking change while below 1.0; one English line for the changelog), stage it together with the change and commit; name it in the report. This is the one file `/commit-fast` stages on its own.
-- A change that writes a different or additional file for the same config (e.g. a new lock file) is `minor` below 1.0.
+- When the staged change touches `src/` of any package in `libs/` (not just tests or comments), the build or `libs/ferryassets/package.json` in a way npm users get, a `.changeset/*.md` naming `'ferryassets'` must be staged too.
+- Missing one: write it yourself (`patch` for a fix, `minor` for a new compatible feature, `major` for a breaking change; one English line for the changelog), stage it together with the change and commit; name it in the report. This is the one file `/commit-fast` stages on its own.
+- A change that writes a different or additional file for the same config (e.g. a new lock file) is `major`.
 - A changeset describes only what is staged (`git diff --cached`), never changes still only in the working tree.
 - File name: `YYYY-MM-DD-HHMM_<what>.md` with `<what>` in kebab-case, e.g. `2026-11-04-1840_avif-keep-alpha.md`.
 - Never tag, bump versions or publish from this command. Releases are `pnpm version-packages` and `pnpm release`, run by the user.

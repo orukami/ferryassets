@@ -15,6 +15,9 @@ const eslintConfig = [
     },
     settings: {
       'import/resolver': { node: { extensions: ['.js', '.ts'] } },
+      // Sorted and checked like a package, the way it is imported from a copy of an output in another project.
+      // Inside the repository it is mapped to libs/core by `paths` in tsconfig.json.
+      'import/core-modules': ['ferryassets/core'],
     },
     rules: {
       'no-console': ['error', { allow: ['warn', 'error', 'info'] }],
@@ -22,7 +25,7 @@ const eslintConfig = [
         'warn',
         {
           selector: 'SwitchStatement',
-          message: "Switch statements are not allowed. Use match function instead from 'ts-pattern' package.",
+          message: 'Switch statements are not allowed. Use early-return ifs, or look the value up in an object or a Map keyed by it.',
         },
         {
           selector: "TSTypeAliasDeclaration[id.name='Args']",
@@ -38,6 +41,17 @@ const eslintConfig = [
         },
       ],
       'no-process-env': 'error',
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^\\.{1,2}/(?!.*\\.js$)',
+              message: "End a relative import with .js ('./utils/placeImage.js'), so a copied output compiles in an ESM project with moduleResolution node16 or nodenext.",
+            },
+          ],
+        },
+      ],
       'import/no-extraneous-dependencies': 'error',
       'import/no-default-export': 'error',
       'space-before-blocks': 'error',

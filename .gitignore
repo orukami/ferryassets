@@ -1,8 +1,11 @@
 # Dependencies
 node_modules/
-# Build output (tsc), and the JSON Schema written from it
+# Build output (tsup), and the JSON Schema written from it
 dist/
 schema.json
+# Copied from the root by scripts/copyPackageFiles.mjs
+libs/ferryassets/README.md
+libs/ferryassets/LICENSE
 # Claude Code worktrees and personal settings
 .claude/worktrees/
 .claude/settings.local.json
