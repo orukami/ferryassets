@@ -38,15 +38,18 @@ A pnpm workspace. Only `ferryassets` is published; the other packages are privat
 - `libs/core/` – `@ferryassets/core` (private), shipped as `ferryassets/core`: `defineOutput`, the types of a run and the helpers outputs share (source listing, the cache, the lock). Everything imports it as `ferryassets/core`; `paths` in `tsconfig.json`, the vitest alias and the tsup config map that name to its source.
 - `libs/output-<type>/` – one private package per output type (`@ferryassets/output-avif`, …). Written so the `src` folder works unchanged when copied into another project. See `outputs.md`.
 - `scripts/copyPackageFiles.mjs` – copies `README.md` and `LICENSE` into `libs/ferryassets` before a build, so npm ships them.
+- `scripts/checkRelease.mjs` – the guard in front of `version-packages`, `prepare-release` and `release`: stops unless on `main` with a clean working tree, and with changesets pending (`--pending`) or none left (`--none`).
 - `LICENSE` – MIT.
 
 ## Versions and releases
 
 One published package, `ferryassets`, versioned with Changesets (`.changeset/`); the private packages are never versioned or tagged. Semantic versioning: `patch` for a fix, `minor` for a new compatible feature, `major` for a breaking change (a renamed option, a changed config shape, a different output for the same config, a changed export of `ferryassets` or `ferryassets/core`).
 
-1. Change the package and run `pnpm changeset` (or let `/commit-fast` write it for the staged change).
-2. When releasing, run `pnpm version-packages`: it bumps the version, writes `libs/ferryassets/CHANGELOG.md` and deletes the used changesets. Commit it as exactly `[release] version packages`.
+1. Change the package and run `pnpm changeset` (or let `/commit-fast` write it for the staged change); the changeset is committed with the code and merged to `main` with it.
+2. When releasing, in the main checkout on `main`, run `pnpm prepare-release`: it bumps the version, writes `libs/ferryassets/CHANGELOG.md`, deletes the used changesets and commits that as exactly `[release] version packages`. (`pnpm version-packages` does the same without the commit.)
 3. Log in to npm once (`npm login`, check with `npm whoami`).
 4. Run `pnpm release`: `pnpm tsc`, `pnpm lint`, `pnpm test`, `pnpm build`, `changeset publish` (tags `ferryassets@<version>`), then `git push --follow-tags`.
+
+Each of these three scripts first runs `scripts/checkRelease.mjs` and stops with a message when the state is wrong: not on `main`, uncommitted changes, no changeset to release (`prepare-release`, `version-packages`) or changesets not yet turned into a version (`release`).
 
 A release is run by hand, never by Claude unasked. `commit-fast` never bumps versions, tags or publishes.

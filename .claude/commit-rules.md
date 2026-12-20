@@ -28,7 +28,7 @@ Extends the global `commit-fast` skill.
 - A change that writes a different or additional file for the same config (e.g. a new lock file) is `major`.
 - A changeset describes only what is staged (`git diff --cached`), never changes still only in the working tree.
 - File name: `YYYY-MM-DD-HHMM_<what>.md` with `<what>` in kebab-case, e.g. `2026-11-04-1840_avif-keep-alpha.md`.
-- Never tag, bump versions or publish from this command. Releases are `pnpm version-packages` and `pnpm release`, run by the user.
+- Never tag, bump versions or publish from this command. Releases are `pnpm prepare-release` and `pnpm release`, run by the user.
 
 ## Precommit checks
 
