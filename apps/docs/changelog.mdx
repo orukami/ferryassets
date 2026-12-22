@@ -5,9 +5,7 @@ icon: 'clock-rotate-left'
 rss: true
 ---
 
-<Update label="2.0.0" description="December 22, 2026" tags={["copy", "Breaking"]}>
-  **Breaking**
-
+<Update label="1.3.0" description="December 22, 2026" tags={["copy"]}>
   - [`copy`](/outputs/copy#good-to-know) fails the run when the directory of a target inside the repository is missing, instead of skipping it with a warning. Such a directory is usually ignored by git, so it is missing in a fresh checkout or a new worktree. Create it and keep a tracked file in it, such as `.gitkeep`. See [troubleshooting](/reference/troubleshooting).
   - A target outside the repository, in another repository that is not on this machine, is still skipped with a warning.
 </Update>
