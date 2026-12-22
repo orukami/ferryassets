@@ -36,7 +36,8 @@
   "files": [
     "dist",
     "schema.json",
-    "core"
+    "core",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "build": "rm -rf dist && tsup && node scripts/writeJsonSchema.mjs"
