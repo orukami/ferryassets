@@ -5,6 +5,11 @@ icon: 'clock-rotate-left'
 rss: true
 ---
 
+<Update label="1.4.0" description="December 22, 2026" tags={["ios-catalog", "ios-bundle"]}>
+  - [`ios-catalog`](/outputs/ios-catalog#typed-names) and [`ios-bundle`](/outputs/ios-bundle#typed-names) write a Swift enum of their images with `manifest`: one case per image with its `ImageResource` or bundle URL. When you delete or rename an image, every use of it stops compiling, also where the name was built at runtime.
+  - `ferryassets/core` exports [`writeSwiftManifest`](/custom-outputs/core).
+</Update>
+
 <Update label="1.3.0" description="December 22, 2026" tags={["copy"]}>
   - [`copy`](/outputs/copy#good-to-know) fails the run when the directory of a target inside the repository is missing, instead of skipping it with a warning. Such a directory is usually ignored by git, so it is missing in a fresh checkout or a new worktree. Create it and keep a tracked file in it, such as `.gitkeep`. See [troubleshooting](/reference/troubleshooting).
   - A target outside the repository, in another repository that is not on this machine, is still skipped with a warning.
