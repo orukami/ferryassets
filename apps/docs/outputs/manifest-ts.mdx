@@ -1,0 +1,105 @@
+---
+title: 'manifest-ts'
+description: 'List the files of a folder as a typed TypeScript manifest.'
+icon: 'list'
+---
+
+Writes a TypeScript file that lists the files of a folder, so code refers to `icons.apple.src` instead of a string path. When a file is removed, it leaves the manifest and every use of it stops type-checking.
+
+```json assets/icons/ferryassets.json {5-13}
+{
+  "$schema": "https://unpkg.com/ferryassets/schema.json",
+  "outputs": [
+    { "type": "copy", "files": { "apple.svg": { "to": ["apps/site/public/icons/apple.svg"] } } },
+    {
+      "type": "manifest-ts",
+      "folder": "apps/site/public/icons",
+      "path": "../src/generated/icons.ts",
+      "exportName": "icons",
+      "typeName": "Icon",
+      "srcPrefix": "/icons/",
+      "include": ["*.svg"],
+      "exclude": ["draft-*"]
+    }
+  ]
+}
+```
+
+The generated file:
+
+```ts assets/src/generated/icons.ts
+export type Icon = {
+  src: string;
+  width?: number;
+  height?: number;
+};
+
+export const icons = {
+  apple: { src: '/icons/apple.svg', width: 24, height: 24 },
+} satisfies Record<string, Icon>;
+```
+
+```tsx
+<img src={icons.apple.src} width={icons.apple.width} height={icons.apple.height} />
+```
+
+## Options
+
+<ParamField path="folder" type="string" required>
+  The folder to list, relative to the root of the repository, or absolute. Only the files directly in it are listed, not those in subfolders. A folder that does not exist fails the run.
+</ParamField>
+
+<ParamField path="path" type="string" required>
+  The TypeScript file to write, relative to the config. Its folder is created when missing.
+</ParamField>
+
+<ParamField path="exportName" type="string" required>
+  The name of the exported constant that holds the entries.
+</ParamField>
+
+<ParamField path="typeName" type="string" required>
+  The name of the exported type of one entry.
+</ParamField>
+
+<ParamField path="srcPrefix" type="string" required>
+  Put before every file name to form its `src`, for example `/icons/`.
+</ParamField>
+
+<ParamField path="include" type="string[]">
+  Glob patterns of the file names to list: an extension (`*.svg`), a name (`logo.png`) or a pattern (`icon-*`). Leave it out to list every file except dotfiles.
+</ParamField>
+
+<ParamField path="exclude" type="string[]">
+  Glob patterns of file names to leave out. It wins over `include`.
+</ParamField>
+
+<ParamField path="size" type="boolean" default="true">
+  Adds `width` and `height` to every image (`svg`, `png`, `jpg`, `jpeg`, `webp`, `tiff`, `gif`, `avif`). An SVG's come from its `width` and `height` or its `viewBox`. Files that are not images get
+  `src` only. Set it to `false` to write `src` only.
+</ParamField>
+
+## Full URLs
+
+`srcPrefix` is only put before the file name, so it can also be a whole URL. Use it for files that code outside the site refers to, such as an icon in an email or an app that loads it from your website:
+
+```json
+{ "srcPrefix": "https://example.com/icons/" }
+```
+
+`icons.apple.src` is then `https://example.com/icons/apple.svg`. The domain is written into the generated file. When it differs between environments, keep a path in the manifest and add the domain where you use it:
+
+```ts
+`${siteUrl}${icons.apple.src}`;
+```
+
+## Keys
+
+The key of a file is its name without the extension, so `apple.svg` is `icons.apple`. When two listed files would get the same key, for example `logo.svg` and `logo.png`, the run fails and names both. Leave one out with `exclude`.
+
+## Good to know
+
+- The folder is read when the output runs. List it after the outputs that fill it, in the same config: the outputs of one config run in the order you write them, but separate configs run at the same time.
+- The manifest depends only on the files in the folder, so it is the same on every machine.
+- Nothing but the manifest is written. A manifest written into the folder it lists does not list itself.
+- Files that `copy` or `avif` no longer produce stay in their target until you delete them, and so they stay in the manifest. See [what gets deleted](/how-it-works#what-gets-deleted).
+- `avif` has its own `manifest` option, which also writes a blurred placeholder.

@@ -54,7 +54,7 @@
       },
       {
         "group": "Outputs",
-        "pages": ["outputs/overview", "outputs/avif", "outputs/copy", "outputs/ios-catalog", "outputs/ios-bundle", "outputs/android-res"]
+        "pages": ["outputs/overview", "outputs/avif", "outputs/copy", "outputs/ios-catalog", "outputs/ios-bundle", "outputs/android-res", "outputs/manifest-ts"]
       },
       {
         "group": "Custom outputs",

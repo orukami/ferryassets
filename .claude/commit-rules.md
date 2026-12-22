@@ -12,7 +12,7 @@ Extends the global `commit-fast` skill.
 - `[runner]` – `libs/ferryassets/src/ferryAssets.ts`, config discovery, the project config, `libs/ferryassets/src/index.ts`
 - `[core]` – `libs/core` (`ferryassets/core`: `defineOutput`, shared types and helpers)
 - `[cache]` – the cache map, cache files, hashing, `resolveCacheDir`
-- `[avif]`, `[copy]`, `[ios-bundle]`, `[ios-catalog]`, `[android-res]` – one output type: its package `libs/output-<type>`
+- `[avif]`, `[copy]`, `[ios-bundle]`, `[ios-catalog]`, `[android-res]`, `[manifest-ts]` – one output type: its package `libs/output-<type>`
 - `[schema]` – `configSchema.ts`, `libs/ferryassets/scripts/writeJsonSchema.mjs`
 - `[build]` – `libs/ferryassets/tsup.config.mts`, `scripts/`, the workspace setup
 - `[readme]` – `README.md`, `CONTRIBUTING.md`

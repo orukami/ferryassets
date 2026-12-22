@@ -44,6 +44,7 @@
   "dependencies": {
     "jiti": "^2.4.2",
     "luxon": "^3.7.2",
+    "picomatch": "^4.0.7",
     "sharp": "^0.34.5"
   },
   "peerDependencies": {
@@ -56,6 +57,7 @@
     "@ferryassets/output-copy": "workspace:*",
     "@ferryassets/output-ios-bundle": "workspace:*",
     "@ferryassets/output-ios-catalog": "workspace:*",
+    "@ferryassets/output-manifest-ts": "workspace:*",
     "@types/luxon": "^3.7.1",
     "@types/node": "^22.14.0",
     "tsup": "^8.5.0",

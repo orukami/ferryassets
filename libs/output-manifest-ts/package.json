@@ -1,0 +1,18 @@
+{
+  "name": "@ferryassets/output-manifest-ts",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The manifest-ts output of ferryassets. Lists the files of a folder in a generated TypeScript manifest. Not published on its own: ferryassets bundles it.",
+  "license": "MIT",
+  "main": "src/index.ts",
+  "dependencies": {
+    "picomatch": "^4.0.7",
+    "sharp": "^0.34.5",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "@types/picomatch": "^4.0.3",
+    "vitest": "^3.2.0"
+  }
+}

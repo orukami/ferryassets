@@ -1,6 +1,6 @@
 # Output Types
 
-An output type is one thing a `ferryassets.json` can ask for (`avif`, `copy`, `ios-catalog`, `ios-bundle`, `android-res`).
+An output type is one thing a `ferryassets.json` can ask for (`avif`, `copy`, `ios-catalog`, `ios-bundle`, `android-res`, `manifest-ts`).
 
 ## One package per output type
 

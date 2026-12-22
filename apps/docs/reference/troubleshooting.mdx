@@ -27,25 +27,38 @@ icon: 'life-ring'
 
   </Accordion>
 
-  <Accordion title="source not found">
-    A file listed in `files` does not exist. For `avif` and `android-res`, write the name without the extension: `hero`, not `hero.png`. For `copy`, write the full name.
-  </Accordion>
+{' '}
+<Accordion title="source not found">
+  A file listed in `files` does not exist. For `avif` and `android-res`, write the name without the extension: `hero`, not `hero.png`. For `copy`, write the full name.
+</Accordion>
 
-  <Accordion title="both become …">
-    Two sources would end up as one file, for example `hero.png` and `hero.jpg`, or `01-hero.png` and `02-hero.png` with `stripNumberPrefix`. Rename or remove one of them.
-  </Accordion>
+{' '}
+<Accordion title="both become …">
+  Two sources would end up as one file, for example `hero.png` and `hero.jpg`, or `01-hero.png` and `02-hero.png` with `stripNumberPrefix`. Rename or remove one of them.
+</Accordion>
 
-  <Accordion title="the path must stay inside the repository">
-    A relative `to` leads out of the repository. To write into another repository, use an absolute path.
-  </Accordion>
+{' '}
+<Accordion title="manifest-ts — folder not found">
+  The `folder` of a `manifest-ts` output does not exist. It is relative to the root of the repository, not to the config. When another output fills it, list `manifest-ts` after that output in the same
+  config.
+</Accordion>
+
+{' '}
+<Accordion title="would both get the key">
+  Two files of the folder have the same name without the extension, for example `logo.svg` and `logo.png`. Leave one out with `exclude`, or rename it.
+</Accordion>
+
+{' '}
+<Accordion title="the path must stay inside the repository">A relative `to` leads out of the repository. To write into another repository, use an absolute path.</Accordion>
 
   <Accordion title="Invalid ferryassets.config.ts: no default export">
     Export the config as `export default defineConfig({ outputs: [...] })`.
   </Accordion>
 
-  <Accordion title="An image does not change after I edited my copy of avif">
-    The cache still serves the file your old code made. Give [`ENCODER_ID`](/custom-outputs/copy-a-built-in#when-you-change-how-avif-encodes) a new value.
-  </Accordion>
+{' '}
+<Accordion title="An image does not change after I edited my copy of avif">
+  The cache still serves the file your old code made. Give [`ENCODER_ID`](/custom-outputs/copy-a-built-in#when-you-change-how-avif-encodes) a new value.
+</Accordion>
 
   <Accordion title="An old image is still there">
     `avif` and `copy` never delete anything. Remove the file of a deleted or renamed source yourself.

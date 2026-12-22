@@ -60,6 +60,9 @@ importers:
       luxon:
         specifier: ^3.7.2
         version: 3.7.2
+      picomatch:
+        specifier: ^4.0.7
+        version: 4.0.7
       sharp:
         specifier: ^0.34.5
         version: 0.34.5
@@ -82,6 +85,9 @@ importers:
       '@ferryassets/output-ios-catalog':
         specifier: workspace:*
         version: link:../output-ios-catalog
+      '@ferryassets/output-manifest-ts':
+        specifier: workspace:*
+        version: link:../output-manifest-ts
       '@types/luxon':
         specifier: ^3.7.1
         version: 3.7.6
@@ -165,6 +171,28 @@ importers:
       '@types/node':
         specifier: ^22.14.0
         version: 22.20.5
+
+  libs/output-manifest-ts:
+    dependencies:
+      picomatch:
+        specifier: ^4.0.7
+        version: 4.0.7
+      sharp:
+        specifier: ^0.34.5
+        version: 0.34.5
+      zod:
+        specifier: ^4.0.0
+        version: 4.6.7
+    devDependencies:
+      '@types/node':
+        specifier: ^22.14.0
+        version: 22.20.5
+      '@types/picomatch':
+        specifier: ^4.0.3
+        version: 4.0.3
+      vitest:
+        specifier: ^3.2.0
+        version: 3.2.7(@types/node@22.20.5)(jiti@2.7.0)
 
 packages:
 
@@ -1286,6 +1314,9 @@ packages:
 
   '@types/node@22.20.5':
     resolution: {integrity: sha512-U2+DNr+wSjpsTS/wZGYHq7GcwfuSmKiKvoPvK22zwTlRhU91yOniN4qRR5KhIjvif7ysw/dz/hKmfDH0Ris4aA==}
+
+  '@types/picomatch@4.0.3':
+    resolution: {integrity: sha512-iG0T6+nYJ9FAPmx9SsUlnwcq1ZVRuCXcVEvWnntoPlrOpwtSTKNDC9uVAxTsC3PUvJ+99n4RpAcNgBbHX3JSnQ==}
 
   '@typescript-eslint/parser@8.72.1':
     resolution: {integrity: sha512-ZGwZP4OCfyA0AQTpEAMWz+rtX01DRhQWW5hB0ucKDEIX5U7jdmPSaMx94rQfaPAQzIYz2BimOgKOJtjfpRFQ9g==}
@@ -3857,6 +3888,8 @@ snapshots:
   '@types/node@22.20.5':
     dependencies:
       undici-types: 6.21.0
+
+  '@types/picomatch@4.0.3': {}
 
   '@typescript-eslint/parser@8.72.1(@typescript/typescript6@6.0.2)(eslint@9.39.5(jiti@2.7.0))':
     dependencies:

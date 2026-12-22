@@ -34,8 +34,9 @@ npx ferryassets
 | `ios-catalog` | Places every PNG into an Xcode asset catalog, one imageset per image.                                                                                                                                    |
 | `ios-bundle`  | Places every PNG into a plain folder of an iOS app target, for `Bundle.main.url(forResource:)`.                                                                                                          |
 | `android-res` | Places every image flat into a `drawable-*` or `raw` folder of an Android app, as WebP or PNG with a snake_case resource name.                                                                           |
+| `manifest-ts` | Lists the files of a folder in a generated TypeScript manifest (`src`, and `width` and `height` of images), filtered with `include` and `exclude` globs.                                                 |
 
-Paths in `avif` are relative to the config. Targets of `copy`, `ios-catalog`, `ios-bundle` and `android-res` are relative to the repository root, so every checkout writes into its own copy; an absolute path reaches another repository. `ios-catalog` and `ios-bundle` empty their target on every run; `android-res` rewrites only the files of its own prefix.
+Paths in `avif` and `manifest-ts` (its `path`) are relative to the config. Targets of `copy`, `ios-catalog`, `ios-bundle` and `android-res` are relative to the repository root, so every checkout writes into its own copy; an absolute path reaches another repository. `ios-catalog` and `ios-bundle` empty their target on every run; `android-res` rewrites only the files of its own prefix.
 
 ### avif
 
@@ -59,6 +60,25 @@ Paths in `avif` are relative to the config. Targets of `copy`, `ios-catalog`, `i
 ```
 
 `files` limits the output to some of the sources (names without the extension), `stripNumberPrefix` drops a leading `12-` or `2026-01-31-` from the output name. When two sources end up with the same output name (`hero.png` and `hero.jpg`, or `01-hero.png` and `02-hero.png` with `stripNumberPrefix`), the run fails and names both files.
+
+### manifest-ts
+
+```json
+{
+  "type": "manifest-ts",
+  "folder": "apps/site/public/icons",
+  "path": "../src/generated/icons.ts",
+  "exportName": "icons",
+  "typeName": "Icon",
+  "srcPrefix": "/icons/",
+  "include": ["*.svg"],
+  "exclude": ["draft-*"]
+}
+```
+
+Writes a TypeScript file with one entry per file of `folder`, so code uses `icons.apple.src` instead of a string path, and a removed file stops type-checking where it is used. `folder` is relative to the repository root (or absolute); only the files directly in it are listed. `include` and `exclude` take glob patterns of file names (`*.svg`, `logo.png`, `icon-*`); without `include` every file but dotfiles is listed, and `exclude` wins. `size: false` leaves out `width` and `height`. `srcPrefix` may be a whole URL (`https://example.com/icons/`) for files that code outside the site refers to; the domain is then written into the generated file.
+
+The key is the file name without its extension; two files with the same key (`logo.svg`, `logo.png`) fail the run, naming both. List it after the outputs that fill the folder in the same config; separate configs run at the same time.
 
 ### android-res
 

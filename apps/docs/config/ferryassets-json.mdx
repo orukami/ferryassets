@@ -41,7 +41,9 @@ What a target path is relative to depends on the output type:
 | Output                                             | `to` is relative to                          |
 | -------------------------------------------------- | -------------------------------------------- |
 | `avif`, also its `manifest.path`                   | The directory of the config                  |
+| `manifest-ts`, its `path`                          | The directory of the config                  |
 | `copy`, `ios-catalog`, `ios-bundle`, `android-res` | The [root](/reference/cli) of the repository |
+| `manifest-ts`, its `folder`                        | The [root](/reference/cli) of the repository |
 
 An absolute path can reach another repository. When that repository is not on the machine, `copy`, `ios-catalog`, `ios-bundle` and `android-res` skip the target with a warning, and the run goes on.
 

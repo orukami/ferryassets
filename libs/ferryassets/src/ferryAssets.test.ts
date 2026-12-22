@@ -364,3 +364,20 @@ test('Should reject two outputs with the same type', async () => {
 
   await expect(ferryAssets({ rootDir, cacheDir, outputs: [stampOutput, { ...stampOutput }] })).rejects.toThrow('Two outputs have the type "stamp"');
 });
+
+test('Should list the files a copy of the same config placed', async () => {
+  const { rootDir, cacheDir } = await createRepository();
+  const config: Config = {
+    outputs: [
+      { type: 'copy', files: { LICENSE: { to: ['public/legal/LICENSE'] } } },
+      { type: 'manifest-ts', folder: 'public/legal', path: '../generated/legal.ts', exportName: 'legal', typeName: 'Legal', srcPrefix: '/legal/' },
+    ],
+  };
+
+  mkdirSync(join(rootDir, 'public/legal'));
+  writeFileSync(join(rootDir, 'sources/ferryassets.json'), JSON.stringify(config));
+
+  expect(await ferryAssets({ rootDir, cacheDir })).toEqual({ configs: 1, files: 2, reused: 0 });
+
+  expect(readFileSync(join(rootDir, 'generated/legal.ts'), 'utf8')).toContain('"src": "/legal/LICENSE"');
+});
