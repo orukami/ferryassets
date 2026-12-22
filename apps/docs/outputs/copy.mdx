@@ -4,7 +4,9 @@ description: 'Copy files as they are to any number of places.'
 icon: 'copy'
 ---
 
-Copies the files you list without changing them. Use it for logos, licenses, videos and everything else that needs no encoding.
+Copies files without changing them. Use it for logos, licenses, videos and everything else that needs no encoding. It has two forms: `files` lists each file with its own targets, `to` copies the whole folder of the config into one place. One output uses one of them.
+
+## Listed files
 
 ```json assets/brand/ferryassets.json
 {
@@ -21,10 +23,33 @@ Copies the files you list without changing them. Use it for logos, licenses, vid
 }
 ```
 
+## A whole folder
+
+Every file directly in the config's folder goes into `to`, so a new image needs no change of the config. Followed by [`manifest-ts`](/outputs/manifest-ts), code gets typed paths to the copies:
+
+```json assets/email/ferryassets.json
+{
+  "$schema": "https://unpkg.com/ferryassets/schema.json",
+  "outputs": [
+    { "type": "copy", "to": "apps/site/public/email", "include": ["*.png", "*.jpg"] },
+    {
+      "type": "manifest-ts",
+      "folder": "apps/site/public/email",
+      "path": "../src/generated/email.ts",
+      "exportName": "emailImages",
+      "typeName": "EmailImage",
+      "srcPrefix": "/email/"
+    }
+  ]
+}
+```
+
+When you delete a source, the next run removes its copy from `to` too, the manifest drops it and every use of it stops type-checking. To know which copies are its own, the output records them in [`ferryassets.lock.json`](/config/lock) next to the config. Commit it.
+
 ## Options
 
-<ParamField path="files" type="object" required>
-  The files to copy. Each key is a file name relative to the config.
+<ParamField path="files" type="object">
+  The files to copy. Each key is a file name relative to the config. Use either `files` or `to`.
 
   <Expandable title="properties of one file">
     <ParamField path="to" type="string[]" required>
@@ -34,6 +59,18 @@ Copies the files you list without changing them. Use it for logos, licenses, vid
       Notes for people about where else the file is used. The run ignores them.
     </ParamField>
   </Expandable>
+</ParamField>
+
+<ParamField path="to" type="string">
+  The folder every file of the config's folder is copied to, relative to the root of the repository, or absolute. Use either `files` or `to`.
+</ParamField>
+
+<ParamField path="include" type="string[]">
+  Only with `to`. Glob patterns of the file names to copy, such as `*.png` or `logo.svg`. Without it, every file is copied except dotfiles, `ferryassets.json` and `ferryassets.lock.json`.
+</ParamField>
+
+<ParamField path="exclude" type="string[]">
+  Only with `to`. Glob patterns of file names to leave out, also when `include` lets them in.
 </ParamField>
 
 ## Notes about usage
@@ -59,7 +96,9 @@ Some places cannot be reached by a path, such as a store listing or an email ser
 
 ## Good to know
 
-- `to` is a file, not a directory: write `apps/docs/logo.svg`, not `apps/docs`.
-- The directory of a target must already exist. When it does not, that target is skipped with a warning.
-- A source that does not exist fails the run.
-- Removing a file or a target from the config leaves the old copy in place. Delete it yourself.
+- In `files`, `to` is a file, not a directory: write `apps/docs/logo.svg`, not `apps/docs`.
+- In `files`, the directory of a target must already exist. When it does not, that target is skipped with a warning. A source that does not exist fails the run.
+- With `to`, the folder is created when its parent exists. When the parent is missing, the output is skipped with a warning and the lock stays as it was.
+- With `to`, only the files directly in the config's folder are copied, not those in subfolders. An unchanged copy is not written again.
+- With `to`, a copy is removed only when its source is gone and the copy still holds what was copied. A copy you changed by hand stays with a warning, and so does a file you only leave out with `include` or `exclude`.
+- Removing a file or a target from `files` leaves the old copy in place. Delete it yourself.

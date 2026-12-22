@@ -1,9 +1,8 @@
-import { defineOutput } from 'ferryassets/core';
+import { defineOutput, listFolderFiles } from 'ferryassets/core';
 import { existsSync, statSync } from 'fs';
 import { dirname, isAbsolute, parse, resolve } from 'path';
 import { manifestTsOutputSchema } from './schemas/manifestTsOutputSchema.js';
 import type { ManifestEntry } from './types/ManifestEntry.js';
-import { listFolderFiles } from './utils/listFolderFiles.js';
 import { readImageSize } from './utils/readImageSize.js';
 import { writeManifest } from './utils/writeManifest.js';
 

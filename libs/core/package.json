@@ -6,9 +6,11 @@
   "license": "MIT",
   "main": "src/index.ts",
   "dependencies": {
+    "picomatch": "^4.0.7",
     "zod": "^4.0.0"
   },
   "devDependencies": {
-    "@types/node": "^22.14.0"
+    "@types/node": "^22.14.0",
+    "@types/picomatch": "^4.0.3"
   }
 }

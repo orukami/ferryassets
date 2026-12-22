@@ -101,5 +101,5 @@ The key of a file is its name without the extension, so `apple.svg` is `icons.ap
 - The folder is read when the output runs. List it after the outputs that fill it, in the same config: the outputs of one config run in the order you write them, but separate configs run at the same time.
 - The manifest depends only on the files in the folder, so it is the same on every machine.
 - Nothing but the manifest is written. A manifest written into the folder it lists does not list itself.
-- Files that `copy` or `avif` no longer produce stay in their target until you delete them, and so they stay in the manifest. See [what gets deleted](/how-it-works#what-gets-deleted).
+- `copy` with `to` removes the copy of a deleted source, so it leaves the manifest too. Files that `avif` or `copy` with `files` no longer produce stay in their target until you delete them, and so they stay in the manifest. See [what gets deleted](/how-it-works#what-gets-deleted).
 - `avif` has its own `manifest` option, which also writes a blurred placeholder.

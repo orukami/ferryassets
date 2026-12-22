@@ -1,6 +1,6 @@
 import { avifOutput } from '@ferryassets/output-avif';
 import { defineOutput } from 'ferryassets/core';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import sharp from 'sharp';
@@ -380,4 +380,119 @@ test('Should list the files a copy of the same config placed', async () => {
   expect(await ferryAssets({ rootDir, cacheDir })).toEqual({ configs: 1, files: 2, reused: 0 });
 
   expect(readFileSync(join(rootDir, 'generated/legal.ts'), 'utf8')).toContain('"src": "/legal/LICENSE"');
+});
+
+test('Should copy a whole folder, list it and drop a deleted source from both', async () => {
+  const { rootDir, cacheDir } = await createRepository();
+  const config: Config = {
+    outputs: [
+      { type: 'copy', to: 'public/email', include: ['*.png', 'LICENSE'] },
+      { type: 'manifest-ts', folder: 'public/email', path: '../generated/email.ts', exportName: 'email', typeName: 'Email', srcPrefix: '/email/', size: false },
+    ],
+  };
+
+  writeFileSync(join(rootDir, 'sources/notes.txt'), 'not copied');
+  writeFileSync(join(rootDir, 'sources/ferryassets.json'), JSON.stringify(config));
+
+  await ferryAssets({ rootDir, cacheDir });
+
+  expect(readdirSync(join(rootDir, 'public/email')).sort()).toEqual(['01-hero.png', 'LICENSE']);
+
+  expect(readFileSync(join(rootDir, 'generated/email.ts'), 'utf8')).toContain('"src": "/email/LICENSE"');
+
+  expect((JSON.parse(readFileSync(join(rootDir, 'sources/ferryassets.lock.json'), 'utf8')) as Lock).outputs['public/email']).toHaveProperty(['LICENSE']);
+
+  rmSync(join(rootDir, 'sources/LICENSE'));
+
+  await ferryAssets({ rootDir, cacheDir });
+
+  expect(readdirSync(join(rootDir, 'public/email'))).toEqual(['01-hero.png']);
+
+  expect(readFileSync(join(rootDir, 'generated/email.ts'), 'utf8')).not.toContain('LICENSE');
+});
+
+test('Should copy every file but dotfiles and the ferryassets files without include', async () => {
+  const { rootDir, cacheDir } = await createRepository();
+
+  writeFileSync(join(rootDir, 'sources/.DS_Store'), '');
+  writeFileSync(join(rootDir, 'sources/ferryassets.json'), JSON.stringify({ outputs: [{ type: 'copy', to: 'public/all' }] }));
+
+  await ferryAssets({ rootDir, cacheDir });
+
+  await ferryAssets({ rootDir, cacheDir });
+
+  expect(readdirSync(join(rootDir, 'public/all')).sort()).toEqual(['01-hero.png', 'LICENSE']);
+});
+
+test('Should keep a copy whose source is gone when it was changed since, and one only left out by exclude', async () => {
+  const { rootDir, cacheDir } = await createRepository();
+  const configPath = join(rootDir, 'sources/ferryassets.json');
+
+  writeFileSync(join(rootDir, 'sources/NOTICE'), 'notice');
+  writeFileSync(configPath, JSON.stringify({ outputs: [{ type: 'copy', to: 'public/legal' }] }));
+
+  await ferryAssets({ rootDir, cacheDir });
+
+  writeFileSync(join(rootDir, 'public/legal/LICENSE'), 'edited by hand');
+  rmSync(join(rootDir, 'sources/LICENSE'));
+  writeFileSync(configPath, JSON.stringify({ outputs: [{ type: 'copy', to: 'public/legal', exclude: ['NOTICE'] }] }));
+
+  await ferryAssets({ rootDir, cacheDir });
+
+  expect(readdirSync(join(rootDir, 'public/legal')).sort()).toEqual(['01-hero.png', 'LICENSE', 'NOTICE']);
+});
+
+test('Should never remove an encoded file recorded under the same target', async () => {
+  const { rootDir, cacheDir } = await createRepository();
+  const configPath = join(rootDir, 'ferryassets.json');
+
+  // A config in the root, so `out` of avif (relative to the config) and of copy (relative to the root) is
+  // one folder and one key of the lock.
+  renameSync(join(rootDir, 'sources/01-hero.png'), join(rootDir, '01-hero.png'));
+  renameSync(join(rootDir, 'sources/LICENSE'), join(rootDir, 'LICENSE'));
+  rmSync(join(rootDir, 'sources'), { recursive: true });
+  writeFileSync(configPath, JSON.stringify({ outputs: [{ type: 'avif', to: 'out' }, { type: 'copy', to: 'out', include: ['LICENSE'] }] }));
+
+  await ferryAssets({ rootDir, cacheDir });
+
+  writeFileSync(configPath, JSON.stringify({ outputs: [{ type: 'copy', to: 'out', include: ['LICENSE'] }] }));
+  rmSync(join(rootDir, '01-hero.png'));
+
+  await ferryAssets({ rootDir, cacheDir });
+
+  expect(readdirSync(join(rootDir, 'out')).sort()).toEqual(['01-hero.avif', 'LICENSE']);
+});
+
+test('Should fail a copy that sets both files and to, or neither', async () => {
+  const { rootDir, cacheDir } = await createRepository();
+  const configPath = join(rootDir, 'sources/ferryassets.json');
+
+  writeFileSync(configPath, JSON.stringify({ outputs: [{ type: 'copy', to: 'public/all', files: { LICENSE: { to: ['public/LICENSE'] } } }] }));
+
+  await expect(ferryAssets({ rootDir, cacheDir })).rejects.toThrow('use either `files` or `to`');
+
+  writeFileSync(configPath, JSON.stringify({ outputs: [{ type: 'copy' }] }));
+
+  await expect(ferryAssets({ rootDir, cacheDir })).rejects.toThrow('set `files` (single files) or `to`');
+
+  writeFileSync(configPath, JSON.stringify({ outputs: [{ type: 'copy', include: ['*.png'], files: { LICENSE: { to: ['public/LICENSE'] } } }] }));
+
+  await expect(ferryAssets({ rootDir, cacheDir })).rejects.toThrow('`include` and `exclude` work only with `to`');
+});
+
+test('Should keep the lock of a folder copy whose target is missing on this machine', async () => {
+  const { rootDir, cacheDir } = await createRepository();
+  const lockPath = join(rootDir, 'sources/ferryassets.lock.json');
+
+  writeFileSync(join(rootDir, 'sources/ferryassets.json'), JSON.stringify({ outputs: [{ type: 'copy', to: 'public/legal' }] }));
+
+  await ferryAssets({ rootDir, cacheDir });
+
+  const lock = readFileSync(lockPath, 'utf8');
+
+  rmSync(join(rootDir, 'public'), { recursive: true });
+
+  await ferryAssets({ rootDir, cacheDir });
+
+  expect(readFileSync(lockPath, 'utf8')).toBe(lock);
 });

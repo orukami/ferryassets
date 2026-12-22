@@ -36,7 +36,7 @@ An output says what to do with the files next to the config. One config can list
 | Type          | Sources                              | Writes         | Cache and lock | When the target is missing                         |
 | ------------- | ------------------------------------ | -------------- | -------------- | -------------------------------------------------- |
 | `avif`        | `png`, `jpg`, `jpeg`, `webp`, `tiff` | AVIF           | Yes            | Created                                            |
-| `copy`        | The files you list                   | The same file  | No             | Created, but skipped when its directory is missing |
+| `copy`        | The files you list, or the folder    | The same file  | Lock with `to` | Created, but skipped when its directory is missing |
 | `ios-catalog` | `png`                                | PNG            | No             | Created, but skipped when its parent is missing    |
 | `ios-bundle`  | `png`                                | PNG            | No             | Created, but skipped when its parent is missing    |
 | `android-res` | `png`, `jpg`, `jpeg`, `webp`, `tiff` | WebP or PNG    | No             | Created, but skipped when its parent is missing    |

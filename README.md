@@ -30,7 +30,7 @@ npx ferryassets
 | `type`        | What it does                                                                                                                                                                                             |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `avif`        | Encodes every image of the directory (`png`, `jpg`, `jpeg`, `webp`, `tiff`) to AVIF, optionally resized, with an optional generated TypeScript manifest (`src`, `width`, `height`, blurred placeholder). |
-| `copy`        | Copies listed files as they are to any number of targets.                                                                                                                                                |
+| `copy`        | Copies listed files as they are to any number of targets, or every file of the directory into one folder (`to`, with `include` and `exclude` globs), removing the copy of a deleted source.            |
 | `ios-catalog` | Places every PNG into an Xcode asset catalog, one imageset per image.                                                                                                                                    |
 | `ios-bundle`  | Places every PNG into a plain folder of an iOS app target, for `Bundle.main.url(forResource:)`.                                                                                                          |
 | `android-res` | Places every image flat into a `drawable-*` or `raw` folder of an Android app, as WebP or PNG with a snake_case resource name.                                                                           |
@@ -60,6 +60,14 @@ Paths in `avif` and `manifest-ts` (its `path`) are relative to the config. Targe
 ```
 
 `files` limits the output to some of the sources (names without the extension), `stripNumberPrefix` drops a leading `12-` or `2026-01-31-` from the output name. When two sources end up with the same output name (`hero.png` and `hero.jpg`, or `01-hero.png` and `02-hero.png` with `stripNumberPrefix`), the run fails and names both files.
+
+### copy
+
+```json
+{ "type": "copy", "to": "apps/site/public/email", "include": ["*.png", "*.jpg"], "exclude": ["draft-*"] }
+```
+
+Copies every file directly in the config's directory into `to` (relative to the repository root, or absolute), so a new file needs no change of the config. Without `include` every file but dotfiles, `ferryassets.json` and `ferryassets.lock.json` is copied; `exclude` wins. The copies are recorded in `ferryassets.lock.json`, so when a source is deleted the next run removes its copy as well, and a `manifest-ts` listed after it drops the entry. A copy changed by hand is kept with a warning. The other form, `files`, lists each file with its own targets (see the example at the top); one output uses either `files` or `to`.
 
 ### manifest-ts
 
@@ -114,7 +122,7 @@ The cache holds `cache.json` and one file per encoded result. Entries no run use
 
 ## Lock
 
-Every config with an `avif` output gets a `ferryassets.lock.json` next to it. Commit it. For each output file it records the hash of the source and settings and the hash of the bytes written:
+Every config with an `avif` output or a `copy` output with `to` gets a `ferryassets.lock.json` next to it. Commit it. For each output file it records the hash of the source and settings and the hash of the bytes written:
 
 ```json
 {
@@ -177,7 +185,7 @@ export default defineConfig({ outputs: [stampOutput] });
 
 Every `ferryassets.json` can then use `{ "type": "stamp", "to": "VERSION", "text": "1.0" }`. An output with the `type` of a built-in one replaces it; two outputs with the same `type`, a misspelled key or a missing default export fail the run. Use `z.strictObject` like the built-in outputs, so a misspelled option in a `ferryassets.json` fails too.
 
-`run` gets the config's directory (`sourceDir`), the parsed settings (`params`) and the run (`context`: `rootDir`, `cacheDir`, `cacheMap`, `cacheNamespace`), and returns one result per file it wrote: `{ reused, cache?, lock? }`, checked by the run (`outputResultSchema`). When it throws, the run stops and names the config and the `type`. `ferryassets/core` also exports the helpers the built-in outputs use: `listSourceFiles`, `resolveInsideRoot` (for an output that empties its target), `stripNumberPrefix`, `writeFileAtomic`, `getCacheFilePath`, `hashFile`, `readLock` and `writeLock`.
+`run` gets the config's directory (`sourceDir`), the parsed settings (`params`) and the run (`context`: `rootDir`, `cacheDir`, `cacheMap`, `cacheNamespace`), and returns one result per file it wrote: `{ reused, cache?, lock? }`, checked by the run (`outputResultSchema`). When it throws, the run stops and names the config and the `type`. `ferryassets/core` also exports the helpers the built-in outputs use: `listSourceFiles`, `listFolderFiles`, `resolveInsideRoot` (for an output that empties its target), `stripNumberPrefix`, `writeFileAtomic`, `getCacheFilePath`, `hashFile`, `readLock` and `writeLock`.
 
 A copied output needs ferryassets 1.0 or later and the packages its `package.json` lists (`sharp`, `zod`). zod is a peer dependency of ferryassets (zod 4), so your schemas and the run use the same copy of it.
 

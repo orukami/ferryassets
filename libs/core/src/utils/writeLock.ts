@@ -11,7 +11,7 @@ export type WriteLockArgs = {
 
 // Writes the lock of a source directory from what this run placed, so a removed source or output drops out.
 // Keys are sorted and the file is only touched when its content changes, which keeps it quiet in git. A
-// config without encoded outputs has no lock.
+// config without encoded outputs or folder copies has no lock.
 export const writeLock = ({ sourceDir, results }: WriteLockArgs) => {
   const path = join(sourceDir, constants.LOCK_NAME);
   const outputs: Lock['outputs'] = {};

@@ -17,6 +17,7 @@ export type { OutputSchema } from './types/OutputSchema.js';
 export type { RunOutputArgs } from './types/RunOutputArgs.js';
 export { getCacheFilePath } from './utils/getCacheFilePath.js';
 export { hashFile } from './utils/hashFile.js';
+export { listFolderFiles } from './utils/listFolderFiles.js';
 export { listSourceFiles } from './utils/listSourceFiles.js';
 export { readLock } from './utils/readLock.js';
 export { resolveInsideRoot } from './utils/resolveInsideRoot.js';

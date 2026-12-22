@@ -52,5 +52,5 @@ Cached files are named by a hash of the source bytes and the settings, never by 
 | [`ios-bundle`](/outputs/ios-bundle)   | Everything in its target folder, on every run                    |
 | [`android-res`](/outputs/android-res) | Only files that start with its own prefix, on every run          |
 | [`avif`](/outputs/avif)               | Nothing. Delete the AVIF of a removed or renamed source yourself |
-| [`copy`](/outputs/copy)               | Nothing. Delete the copy of a removed file yourself              |
+| [`copy`](/outputs/copy)               | With `to`, the copy of a deleted source. With `files`, nothing   |
 | [`manifest-ts`](/outputs/manifest-ts) | Nothing but its own `.ts` file, which it rewrites on every run   |

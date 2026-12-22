@@ -21,7 +21,7 @@ icon: 'life-ring'
   </Accordion>
 
   <Accordion title="skipped, target directory not found">
-    `copy` does not create directories. Create the directory of the target, or fix the path: it is relative to the root of the repository, not to the config.
+    `copy` with `files` does not create directories. Create the directory of the target, or fix the path: it is relative to the root of the repository, not to the config. `copy` with `to` creates its folder, but only when the parent of that folder exists.
 
     The iOS and Android outputs print `skipped, directory not found` when the folder that should hold their target is missing. If that app is not on your machine, ignore it.
 
@@ -49,6 +49,16 @@ icon: 'life-ring'
 </Accordion>
 
 {' '}
+<Accordion title="copy — use either `files` or `to`">
+  One `copy` output sets both forms, neither, or `include` and `exclude` next to `files`. Split it into two outputs: one with `files`, one with `to`.
+</Accordion>
+
+{' '}
+<Accordion title="kept …: its source is gone, but the copy was changed since">
+  `copy` with `to` removes the copy of a deleted source only when the copy still holds what was copied. This one was edited in its target, so it stays. Delete it yourself, or restore its source.
+</Accordion>
+
+{' '}
 <Accordion title="the path must stay inside the repository">A relative `to` leads out of the repository. To write into another repository, use an absolute path.</Accordion>
 
   <Accordion title="Invalid ferryassets.config.ts: no default export">
@@ -61,7 +71,7 @@ icon: 'life-ring'
 </Accordion>
 
   <Accordion title="An old image is still there">
-    `avif` and `copy` never delete anything. Remove the file of a deleted or renamed source yourself.
+    `avif` and `copy` with `files` never delete anything. Remove the file of a deleted or renamed source yourself. `copy` with `to` removes the copy of a deleted source, but keeps a file you only leave out with `include` or `exclude`.
   </Accordion>
 </AccordionGroup>
 

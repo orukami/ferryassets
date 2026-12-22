@@ -6,7 +6,7 @@ icon: 'lock'
 
 AVIF encoders do not write the same bytes everywhere: another CPU or thread count is enough to get a different file from the same source. Without a lock, a teammate who runs the command could see changed images in `git status` without having changed anything.
 
-`ferryassets.lock.json` prevents that. It appears next to every config with an `avif` output. **Commit it.**
+`ferryassets.lock.json` prevents that. It appears next to every config with an `avif` output or a `copy` output with `to`. **Commit it.**
 
 ```json assets/blog/ferryassets.lock.json
 {
