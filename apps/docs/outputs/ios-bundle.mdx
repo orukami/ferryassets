@@ -14,7 +14,8 @@ Puts every PNG of the directory into a plain folder of the app target. Use it wh
       "type": "ios-bundle",
       "to": "apps/ios/App/Resources/Covers",
       "prefix": "cover",
-      "width": 800
+      "width": 800,
+      "manifest": { "path": "apps/ios/App/Generated/CoverImage.swift", "enumName": "CoverImage" }
     }
   ]
 }
@@ -23,12 +24,36 @@ Puts every PNG of the directory into a plain folder of the app target. Use it wh
 `summer.png` becomes `cover-summer.png`:
 
 ```swift
-let url = Bundle.main.url(forResource: "cover-summer", withExtension: "png")
+let url = CoverImage.summer.url
 ```
 
-<Warning>
-  The folder in `to` is emptied on every run. Keep nothing else in it.
-</Warning>
+## Typed names
+
+With `manifest`, the output writes a Swift enum with one case per image:
+
+```swift apps/ios/App/Generated/CoverImage.swift
+// GENERATED FILE — do not edit by hand. Regenerate with `npx ferryassets`.
+import Foundation
+
+enum CoverImage: String, CaseIterable {
+    case summer = "summer"
+    case winter = "winter"
+
+    /// The name of the file in the app bundle, without the extension.
+    var name: String {
+        "cover-\(rawValue)"
+    }
+
+    /// The file in the app bundle, nil when it is not part of the target.
+    var url: URL? {
+        Bundle.main.url(forResource: name, withExtension: "png")
+    }
+}
+```
+
+When you delete or rename an image, its case is gone and every use of it stops compiling. Xcode generates nothing for files in the bundle, so without the manifest a wrong name only shows as `nil` at runtime.
+
+<Warning>The folder in `to` is emptied on every run. Keep nothing else in it.</Warning>
 
 ## Options
 
@@ -44,7 +69,21 @@ let url = Bundle.main.url(forResource: "cover-summer", withExtension: "png")
   Target width in pixels, keeping the aspect ratio. A smaller source is enlarged. Without it, the PNG is copied as it is.
 </ParamField>
 
+<ParamField path="manifest" type="object">
+  Writes a Swift enum of the images, see [Typed names](#typed-names).
+
+  <Expandable title="properties">
+    <ParamField path="path" type="string" required>
+      The Swift file, relative to the root of the repository, or absolute. Put it inside the app target, outside the folder in `to`.
+    </ParamField>
+    <ParamField path="enumName" type="string" required>
+      The name of the enum.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
 ## Good to know
 
 - The folder is created when missing. When the `Resources` folder itself does not exist, the output is skipped with a warning.
+- A case is the file name in camelCase: `summer-sale` becomes `summerSale`, a name starting with a digit gets a leading `_`, and a Swift keyword is wrapped in backticks. Two files that become the same case fail the run.
 - Only PNG files are used. Two outputs must not share one folder, because each empties it.

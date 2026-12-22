@@ -30,9 +30,9 @@ npx ferryassets
 | `type`        | What it does                                                                                                                                                                                             |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `avif`        | Encodes every image of the directory (`png`, `jpg`, `jpeg`, `webp`, `tiff`) to AVIF, optionally resized, with an optional generated TypeScript manifest (`src`, `width`, `height`, blurred placeholder). |
-| `copy`        | Copies listed files as they are to any number of targets, or every file of the directory into one folder (`to`, with `include` and `exclude` globs), removing the copy of a deleted source.            |
-| `ios-catalog` | Places every PNG into an Xcode asset catalog, one imageset per image.                                                                                                                                    |
-| `ios-bundle`  | Places every PNG into a plain folder of an iOS app target, for `Bundle.main.url(forResource:)`.                                                                                                          |
+| `copy`        | Copies listed files as they are to any number of targets, or every file of the directory into one folder (`to`, with `include` and `exclude` globs), removing the copy of a deleted source.              |
+| `ios-catalog` | Places every PNG into an Xcode asset catalog, one imageset per image; `manifest` writes a Swift enum of them.                                                                                            |
+| `ios-bundle`  | Places every PNG into a plain folder of an iOS app target, for `Bundle.main.url(forResource:)`; `manifest` writes a Swift enum of them.                                                                  |
 | `android-res` | Places every image flat into a `drawable-*` or `raw` folder of an Android app, as WebP or PNG with a snake_case resource name.                                                                           |
 | `manifest-ts` | Lists the files of a folder in a generated TypeScript manifest (`src`, and `width` and `height` of images), filtered with `include` and `exclude` globs.                                                 |
 

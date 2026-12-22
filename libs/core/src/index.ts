@@ -24,3 +24,4 @@ export { resolveInsideRoot } from './utils/resolveInsideRoot.js';
 export { stripNumberPrefix } from './utils/stripNumberPrefix.js';
 export { writeFileAtomic } from './utils/writeFileAtomic.js';
 export { writeLock } from './utils/writeLock.js';
+export { writeSwiftManifest } from './utils/writeSwiftManifest.js';

@@ -12,22 +12,21 @@ import { defineOutput, listSourceFiles } from 'ferryassets/core';
 
 ## Functions
 
-| Function                                                        | What it does                                                                                                                             |
-| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `defineOutput({ schema, run })`                                 | Declares an [output type](/custom-outputs/define-output) and types its `params`.                                                         |
-| `listSourceFiles({ outputType, sourceDir, extensions, files })` | Sorted file names of a directory with the given extensions (`['.png']`). The optional `files` narrows them down and throws when one is missing. |
-| `listFolderFiles({ folderPath, include, exclude, skip })`        | Sorted names of the files directly in a folder that the `include` globs let in and the `exclude` globs do not; without `include`, every file but dotfiles. `skip` lists names never returned. |
-| `resolveInsideRoot({ outputType, rootDir, path })`              | Absolute path of a target. Throws when a relative path leaves the repository or is its root. Absolute paths are returned as they are.     |
-| `stripNumberPrefix({ name })`                                   | Drops a leading `12-` or `2026-01-31-`.                                                                                                  |
-| `writeFileAtomic({ path, data })`                               | Writes a file so that no other process sees half of it. Creates the directory.                                                           |
-| `hashFile({ path })`                                            | SHA-1 of a file, in hex.                                                                                                                 |
-| `getCacheFilePath({ cacheDir, hash })`                          | Where the cache keeps the file with this hash.                                                                                           |
-| `readLock({ sourceDir })`                                       | The [lock](/config/lock) of a directory, empty when missing or invalid.                                                                  |
-| `writeLock({ sourceDir, results })`                             | Writes the lock. A run does this for you from what your output returns.                                                                  |
+| Function                                                                              | What it does                                                                                                                                                                                  |
+| ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `defineOutput({ schema, run })`                                                       | Declares an [output type](/custom-outputs/define-output) and types its `params`.                                                                                                              |
+| `listSourceFiles({ outputType, sourceDir, extensions, files })`                       | Sorted file names of a directory with the given extensions (`['.png']`). The optional `files` narrows them down and throws when one is missing.                                               |
+| `listFolderFiles({ folderPath, include, exclude, skip })`                             | Sorted names of the files directly in a folder that the `include` globs let in and the `exclude` globs do not; without `include`, every file but dotfiles. `skip` lists names never returned. |
+| `resolveInsideRoot({ outputType, rootDir, path })`                                    | Absolute path of a target. Throws when a relative path leaves the repository or is its root. Absolute paths are returned as they are.                                                         |
+| `stripNumberPrefix({ name })`                                                         | Drops a leading `12-` or `2026-01-31-`.                                                                                                                                                       |
+| `writeFileAtomic({ path, data })`                                                     | Writes a file so that no other process sees half of it. Creates the directory.                                                                                                                |
+| `hashFile({ path })`                                                                  | SHA-1 of a file, in hex.                                                                                                                                                                      |
+| `getCacheFilePath({ cacheDir, hash })`                                                | Where the cache keeps the file with this hash.                                                                                                                                                |
+| `readLock({ sourceDir })`                                                             | The [lock](/config/lock) of a directory, empty when missing or invalid.                                                                                                                       |
+| `writeLock({ sourceDir, results })`                                                   | Writes the lock. A run does this for you from what your output returns.                                                                                                                       |
+| `writeSwiftManifest({ outputType, rootDir, path, enumName, keys, imports, members })` | Writes a Swift enum with one case per key (camelCase, the key as raw value) and your `members`; two keys that become one case fail. An unchanged file is not written again.                   |
 
-<Warning>
-  If your output empties a directory, resolve it with `resolveInsideRoot`. A relative path with one `../` too many then fails instead of deleting something else.
-</Warning>
+<Warning>If your output empties a directory, resolve it with `resolveInsideRoot`. A relative path with one `../` too many then fails instead of deleting something else.</Warning>
 
 ## Example
 

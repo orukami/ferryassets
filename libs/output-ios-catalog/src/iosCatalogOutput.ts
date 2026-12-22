@@ -1,12 +1,13 @@
-import { defineOutput, listSourceFiles, resolveInsideRoot } from 'ferryassets/core';
+import { defineOutput, listSourceFiles, resolveInsideRoot, writeSwiftManifest } from 'ferryassets/core';
 import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'fs';
 import { dirname, parse, resolve } from 'path';
 import sharp from 'sharp';
 import { iosCatalogOutputSchema } from './schemas/iosCatalogOutputSchema.js';
+import { swiftString } from './utils/swiftString.js';
 
 // Places every PNG of the source directory into an Xcode asset catalog. Each PNG becomes
 // `{prefix}-{name}.imageset/{prefix}-{name}.png`, so a new image needs nothing on the Xcode side: Swift
-// reads it by that name.
+// reads it by that name, or by a case of the optional Swift manifest.
 export const iosCatalogOutput = defineOutput({
   schema: iosCatalogOutputSchema,
   run: async ({ sourceDir, params, context }) => {
@@ -27,10 +28,11 @@ export const iosCatalogOutput = defineOutput({
     writeFileSync(resolve(catalogDir, 'Contents.json'), `${JSON.stringify({ info: { author: 'xcode', version: 1 } }, null, 2)}\n`);
 
     const sources = listSourceFiles({ outputType: 'ios-catalog', sourceDir, extensions: ['.png'] });
+    const prefix = params.prefix.replace(/-+$/, '');
 
     await Promise.all(
       sources.map(async (fileName) => {
-        const slug = `${params.prefix.replace(/-+$/, '')}-${parse(fileName).name}`;
+        const slug = `${prefix}-${parse(fileName).name}`;
         const imagesetDir = resolve(catalogDir, `${slug}.imageset`);
         mkdirSync(imagesetDir, { recursive: true });
 
@@ -57,6 +59,28 @@ export const iosCatalogOutput = defineOutput({
         );
       }),
     );
+
+    if (params.manifest) {
+      writeSwiftManifest({
+        outputType: 'ios-catalog',
+        rootDir: context.rootDir,
+        path: params.manifest.path,
+        enumName: params.manifest.enumName,
+        keys: sources.map((fileName) => parse(fileName).name),
+        imports: ['DeveloperToolsSupport', 'Foundation'],
+        members: [
+          '    /// The name of the image in the asset catalog.',
+          '    var name: String {',
+          `        "${swiftString({ value: prefix })}-\\(rawValue)"`,
+          '    }',
+          '',
+          '    /// The image, for `Image(_:)` and `UIImage(resource:)`.',
+          '    var image: ImageResource {',
+          '        ImageResource(name: name, bundle: .main)',
+          '    }',
+        ].join('\n'),
+      });
+    }
 
     console.info(`  ios-catalog — ${sources.length} images to ${params.to}`);
 
