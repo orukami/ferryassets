@@ -97,8 +97,10 @@ Some places cannot be reached by a path, such as a store listing or an email ser
 ## Good to know
 
 - In `files`, `to` is a file, not a directory: write `apps/docs/logo.svg`, not `apps/docs`.
-- In `files`, the directory of a target must already exist. When it does not, that target is skipped with a warning. A source that does not exist fails the run.
-- With `to`, the folder is created when its parent exists. When the parent is missing, the output is skipped with a warning and the lock stays as it was.
+- In `files`, the directory of a target must already exist. With `to`, the folder is created when its parent exists.
+- A missing directory inside the repository fails the run. It is usually ignored by git, so it exists where you ran ferryassets before but not in a fresh checkout or a new worktree. Create it and keep a tracked file in it, such as `.gitkeep`, with `public/email/*` and `!public/email/.gitkeep` in `.gitignore`.
+- A missing directory outside the repository, in another repository that is not on this machine, is skipped with a warning. With `to`, the lock then stays as it was.
+- A source that does not exist fails the run.
 - With `to`, only the files directly in the config's folder are copied, not those in subfolders. An unchanged copy is not written again.
 - With `to`, a copy is removed only when its source is gone and the copy still holds what was copied. A copy you changed by hand stays with a warning, and so does a file you only leave out with `include` or `exclude`.
 - Removing a file or a target from `files` leaves the old copy in place. Delete it yourself.

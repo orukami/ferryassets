@@ -20,45 +20,62 @@ icon: 'life-ring'
 
   </Accordion>
 
+  <Accordion title="copy — target directory not found">
+    `copy` with `files` does not create directories, and `copy` with `to` creates its folder only when the parent of that folder exists. A missing directory inside the repository fails the run. Fix the path, which is relative to the root of the repository, not to the config, or create the directory and keep a tracked file in it, such as `.gitkeep`, so it also exists in a fresh checkout. When the folder is ignored by git, let the `.gitkeep` through in `.gitignore`:
+
+    ```text .gitignore
+    public/email/*
+    !public/email/.gitkeep
+    ```
+
+  </Accordion>
+
   <Accordion title="skipped, target directory not found">
-    `copy` with `files` does not create directories. Create the directory of the target, or fix the path: it is relative to the root of the repository, not to the config. `copy` with `to` creates its folder, but only when the parent of that folder exists.
+    A target outside the repository, in another repository that is not on your machine, is skipped with a warning. If that repository is not on your machine, ignore it.
 
     The iOS and Android outputs print `skipped, directory not found` when the folder that should hold their target is missing. If that app is not on your machine, ignore it.
 
   </Accordion>
 
 {' '}
+
 <Accordion title="source not found">
   A file listed in `files` does not exist. For `avif` and `android-res`, write the name without the extension: `hero`, not `hero.png`. For `copy`, write the full name.
 </Accordion>
 
 {' '}
+
 <Accordion title="both become …">
   Two sources would end up as one file, for example `hero.png` and `hero.jpg`, or `01-hero.png` and `02-hero.png` with `stripNumberPrefix`. Rename or remove one of them.
 </Accordion>
 
 {' '}
+
 <Accordion title="manifest-ts — folder not found">
   The `folder` of a `manifest-ts` output does not exist. It is relative to the root of the repository, not to the config. When another output fills it, list `manifest-ts` after that output in the same
   config.
 </Accordion>
 
 {' '}
+
 <Accordion title="would both get the key">
   Two files of the folder have the same name without the extension, for example `logo.svg` and `logo.png`. Leave one out with `exclude`, or rename it.
 </Accordion>
 
 {' '}
+
 <Accordion title="copy — use either `files` or `to`">
   One `copy` output sets both forms, neither, or `include` and `exclude` next to `files`. Split it into two outputs: one with `files`, one with `to`.
 </Accordion>
 
 {' '}
+
 <Accordion title="kept …: its source is gone, but the copy was changed since">
   `copy` with `to` removes the copy of a deleted source only when the copy still holds what was copied. This one was edited in its target, so it stays. Delete it yourself, or restore its source.
 </Accordion>
 
 {' '}
+
 <Accordion title="the path must stay inside the repository">A relative `to` leads out of the repository. To write into another repository, use an absolute path.</Accordion>
 
   <Accordion title="Invalid ferryassets.config.ts: no default export">
@@ -66,6 +83,7 @@ icon: 'life-ring'
   </Accordion>
 
 {' '}
+
 <Accordion title="An image does not change after I edited my copy of avif">
   The cache still serves the file your old code made. Give [`ENCODER_ID`](/custom-outputs/copy-a-built-in#when-you-change-how-avif-encodes) a new value.
 </Accordion>

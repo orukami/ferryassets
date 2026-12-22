@@ -451,7 +451,15 @@ test('Should never remove an encoded file recorded under the same target', async
   renameSync(join(rootDir, 'sources/01-hero.png'), join(rootDir, '01-hero.png'));
   renameSync(join(rootDir, 'sources/LICENSE'), join(rootDir, 'LICENSE'));
   rmSync(join(rootDir, 'sources'), { recursive: true });
-  writeFileSync(configPath, JSON.stringify({ outputs: [{ type: 'avif', to: 'out' }, { type: 'copy', to: 'out', include: ['LICENSE'] }] }));
+  writeFileSync(
+    configPath,
+    JSON.stringify({
+      outputs: [
+        { type: 'avif', to: 'out' },
+        { type: 'copy', to: 'out', include: ['LICENSE'] },
+      ],
+    }),
+  );
 
   await ferryAssets({ rootDir, cacheDir });
 
@@ -480,19 +488,45 @@ test('Should fail a copy that sets both files and to, or neither', async () => {
   await expect(ferryAssets({ rootDir, cacheDir })).rejects.toThrow('`include` and `exclude` work only with `to`');
 });
 
-test('Should keep the lock of a folder copy whose target is missing on this machine', async () => {
+test('Should keep the lock of a folder copy whose target in another repository is missing on this machine', async () => {
   const { rootDir, cacheDir } = await createRepository();
+  const otherRepository = mkdtempSync(join(tmpdir(), 'ferryassets-other-'));
   const lockPath = join(rootDir, 'sources/ferryassets.lock.json');
 
-  writeFileSync(join(rootDir, 'sources/ferryassets.json'), JSON.stringify({ outputs: [{ type: 'copy', to: 'public/legal' }] }));
+  writeFileSync(join(rootDir, 'sources/ferryassets.json'), JSON.stringify({ outputs: [{ type: 'copy', to: join(otherRepository, 'legal') }] }));
 
   await ferryAssets({ rootDir, cacheDir });
 
   const lock = readFileSync(lockPath, 'utf8');
 
-  rmSync(join(rootDir, 'public'), { recursive: true });
+  rmSync(otherRepository, { recursive: true });
 
   await ferryAssets({ rootDir, cacheDir });
 
   expect(readFileSync(lockPath, 'utf8')).toBe(lock);
+});
+
+test('Should skip a listed file whose target in another repository is missing on this machine', async () => {
+  const { rootDir, cacheDir } = await createRepository();
+  const missingRepository = join(tmpdir(), `ferryassets-missing-${Date.now()}`);
+
+  writeFileSync(join(rootDir, 'sources/ferryassets.json'), JSON.stringify({ outputs: [{ type: 'copy', files: { LICENSE: { to: [join(missingRepository, 'LICENSE'), 'public/LICENSE'] } } }] }));
+
+  expect(await ferryAssets({ rootDir, cacheDir })).toEqual({ configs: 1, files: 1, reused: 0 });
+  expect(readFileSync(join(rootDir, 'public/LICENSE'), 'utf8')).toBe('MIT');
+});
+
+test('Should fail a copy whose target directory in the repository is missing', async () => {
+  const { rootDir, cacheDir } = await createRepository();
+  const configPath = join(rootDir, 'sources/ferryassets.json');
+
+  writeFileSync(configPath, JSON.stringify({ outputs: [{ type: 'copy', to: 'public/email/01-welcome' }] }));
+
+  await expect(ferryAssets({ rootDir, cacheDir })).rejects.toThrow(
+    'copy — target directory not found: public/email (needed for public/email/01-welcome). Create it and keep a tracked file in it, such as .gitkeep, so it also exists in a fresh checkout.',
+  );
+
+  writeFileSync(configPath, JSON.stringify({ outputs: [{ type: 'copy', files: { LICENSE: { to: ['public/legal/LICENSE'] } } }] }));
+
+  await expect(ferryAssets({ rootDir, cacheDir })).rejects.toThrow('copy — target directory not found: public/legal (needed for public/legal/LICENSE)');
 });

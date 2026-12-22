@@ -2,6 +2,8 @@ import { hashFile, listFolderFiles, readLock, resolveInsideRoot } from 'ferryass
 import { copyFileSync, existsSync, mkdirSync, rmSync } from 'fs';
 import { dirname, resolve } from 'path';
 import { constants } from '../constants.js';
+import { isInsideRoot } from './isInsideRoot.js';
+import { missingTargetDirectoryError } from './missingTargetDirectoryError.js';
 import type { OutputResult } from 'ferryassets/core';
 
 export type CopyFolderArgs = {
@@ -21,6 +23,10 @@ export const copyFolder = ({ sourceDir, rootDir, to, include, exclude }: CopyFol
   const recorded = readLock({ sourceDir }).outputs[to] ?? {};
 
   if (!existsSync(dirname(targetDir))) {
+    if (isInsideRoot({ rootDir, path: targetDir })) {
+      throw missingTargetDirectoryError({ rootDir, targetPath: targetDir });
+    }
+
     console.warn(`  copy — skipped, target directory not found: ${to}`);
 
     // What the lock records is kept, so a machine without the other repository does not rewrite the lock.
