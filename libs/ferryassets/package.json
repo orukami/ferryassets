@@ -1,6 +1,6 @@
 {
   "name": "ferryassets",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Ferry source assets to every place that needs them: encoded, resized or copied, with one cache shared by all git worktrees.",
   "license": "MIT",
   "repository": {

@@ -1,5 +1,11 @@
 # ferryassets
 
+## 1.1.0
+
+### Minor Changes
+
+- b12b8f4: New output type `manifest-ts`: lists the files of a folder in a generated TypeScript manifest, filtered with `include` and `exclude` globs.
+
 ## 1.0.0
 
 ### Major Changes
