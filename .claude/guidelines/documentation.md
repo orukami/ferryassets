@@ -33,6 +33,10 @@ The root `README.md` is what GitHub shows; `pnpm build` copies it into `libs/fer
 
 A new page is listed in `docs.json`. A renamed or deleted page gets an entry in `redirects` there, so its old URL keeps working.
 
+## Every release has its changelog entry
+
+Every release adds its `<Update>` to `apps/docs/changelog.mdx` before the `[release] version packages` commit, so the docs never show an older version than npm.
+
 ## Titles and descriptions fit the OG image
 
 Mintlify writes the `title` and `description` of every page over `apps/docs/images/og-background.png`, which has the ferry in the bottom right corner.

@@ -5,6 +5,12 @@ icon: 'clock-rotate-left'
 rss: true
 ---
 
+<Update label="1.2.0" description="December 22, 2026" tags={["copy"]}>
+  - [`copy`](/outputs/copy#a-whole-folder) can copy every file of its folder into one place with `to`, picked by `include` and `exclude` globs, so a new file needs no change of the config.
+  - When you delete a source, the next run removes its copy too. The copies are recorded in [`ferryassets.lock.json`](/config/lock) next to the config.
+  - `ferryassets/core` exports `listFolderFiles`.
+</Update>
+
 <Update label="1.1.0" description="December 22, 2026" tags={["manifest-ts"]}>
   - New output type [`manifest-ts`](/outputs/manifest-ts): lists the files of a folder in a generated TypeScript manifest, so code refers to `icons.apple.src` and a removed file stops type-checking. `include` and `exclude` pick the files by glob, and `srcPrefix` can be a whole URL.
 </Update>
