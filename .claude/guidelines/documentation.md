@@ -32,3 +32,16 @@ The root `README.md` is what GitHub shows; `pnpm build` copies it into `libs/fer
 - `changelog.mdx` – one `<Update>` per release, written for users from `libs/ferryassets/CHANGELOG.md` when releasing.
 
 A new page is listed in `docs.json`. A renamed or deleted page gets an entry in `redirects` there, so its old URL keeps working.
+
+## Titles and descriptions fit the OG image
+
+Mintlify writes the `title` and `description` of every page over `apps/docs/images/og-background.png`, which has the ferry in the bottom right corner.
+
+- `title`: at most **24 characters**, the length of "Change a built-in output".
+- `description`: at most **100 characters**, two lines in the image.
+
+**Why**: a longer title stays on one line and runs into the ferry; a longer description is cut off with "…".
+
+✅ DO: `title: 'Change a built-in output'`; check a new page at `/_mintlify/og/<page>.png` in the preview when it is close to a limit.
+
+❌ DON'T: `title: 'Change a built-in output type'`.

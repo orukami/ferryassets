@@ -20,6 +20,10 @@
     "href": "/"
   },
   "favicon": "/favicon.svg",
+  "thumbnails": {
+    "appearance": "dark",
+    "background": "/images/og-background.png"
+  },
   "contextual": {
     "options": ["copy", "view", "claude", "chatgpt"],
     "display": "header"

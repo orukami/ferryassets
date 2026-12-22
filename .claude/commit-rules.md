@@ -56,6 +56,7 @@ Runs before every commit, whatever is staged.
 - Read `README.md` and the pages of `apps/docs` the staged change touches against it: options, output types, defaults, paths, cache locations, the lock, messages, the command line, the exports of `ferryassets` and `ferryassets/core`, and the examples. Find the pages by searching `apps/docs/**/*.mdx` for the changed names, not only by their titles.
 - A new output type gets its page in `apps/docs/outputs/`, an entry in `docs.json`, and its row and card in `outputs/overview.mdx`. A new or changed error message a user can meet goes into `reference/troubleshooting.mdx`.
 - A renamed or deleted page needs an entry in `redirects` of `docs.json`.
+- In every staged `apps/docs/**/*.mdx`, `title` has at most 24 characters and `description` at most 100, so they fit the OG image (see `documentation.md`). A longer one stops the commit: propose a shorter wording.
 - `apps/docs/changelog.mdx` is not touched here: it is written when releasing, so it never lists anything unreleased.
 - Fix anything the change makes wrong, outdated or missing yourself in the working tree, without staging it. Then stop before committing: list each change in one line and ask the user to look it over, so it lands in **the same commit** as the code.
 - When anything in `apps/docs` is staged or was fixed, run `pnpm --filter @ferryassets/docs broken-links`; a broken link stops the commit.
