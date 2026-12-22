@@ -5,6 +5,10 @@ icon: 'clock-rotate-left'
 rss: true
 ---
 
+<Update label="1.1.0" description="December 22, 2026" tags={["manifest-ts"]}>
+  - New output type [`manifest-ts`](/outputs/manifest-ts): lists the files of a folder in a generated TypeScript manifest, so code refers to `icons.apple.src` and a removed file stops type-checking. `include` and `exclude` pick the files by glob, and `srcPrefix` can be a whole URL.
+</Update>
+
 <Update label="1.0.0" description="December 20, 2026" tags={["Custom outputs", "Breaking"]}>
   Write your own output types, with stricter configs and clearer errors. The cache and the locks of the built-in outputs stay valid.
 
