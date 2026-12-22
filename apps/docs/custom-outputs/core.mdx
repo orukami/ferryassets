@@ -1,0 +1,59 @@
+---
+title: 'ferryassets/core'
+description: 'The helpers for writing outputs.'
+icon: 'toolbox'
+---
+
+Everything the built-in outputs are written with. Each function takes one object.
+
+```ts
+import { defineOutput, listSourceFiles } from 'ferryassets/core';
+```
+
+## Functions
+
+| Function                                                        | What it does                                                                                                                             |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `defineOutput({ schema, run })`                                 | Declares an [output type](/custom-outputs/define-output) and types its `params`.                                                         |
+| `listSourceFiles({ outputType, sourceDir, extensions, files })` | Sorted file names of a directory with the given extensions (`['.png']`). The optional `files` narrows them down and throws when one is missing. |
+| `resolveInsideRoot({ outputType, rootDir, path })`              | Absolute path of a target. Throws when a relative path leaves the repository or is its root. Absolute paths are returned as they are.     |
+| `stripNumberPrefix({ name })`                                   | Drops a leading `12-` or `2026-01-31-`.                                                                                                  |
+| `writeFileAtomic({ path, data })`                               | Writes a file so that no other process sees half of it. Creates the directory.                                                           |
+| `hashFile({ path })`                                            | SHA-1 of a file, in hex.                                                                                                                 |
+| `getCacheFilePath({ cacheDir, hash })`                          | Where the cache keeps the file with this hash.                                                                                           |
+| `readLock({ sourceDir })`                                       | The [lock](/config/lock) of a directory, empty when missing or invalid.                                                                  |
+| `writeLock({ sourceDir, results })`                             | Writes the lock. A run does this for you from what your output returns.                                                                  |
+
+<Warning>
+  If your output empties a directory, resolve it with `resolveInsideRoot`. A relative path with one `../` too many then fails instead of deleting something else.
+</Warning>
+
+## Example
+
+An output that writes a list of the PNG files in the directory:
+
+```ts tools/fileList/fileListOutput.ts
+import { defineOutput, listSourceFiles, resolveInsideRoot, writeFileAtomic } from 'ferryassets/core';
+import { z } from 'zod';
+
+export const fileListOutput = defineOutput({
+  schema: z.strictObject({
+    type: z.literal('file-list'),
+    to: z.string().describe('JSON file to write, relative to the repository root.'),
+  }),
+  run: async ({ sourceDir, params, context }) => {
+    const files = listSourceFiles({ outputType: 'file-list', sourceDir, extensions: ['.png'] });
+    const path = resolveInsideRoot({ outputType: 'file-list', rootDir: context.rootDir, path: params.to });
+
+    writeFileAtomic({ path, data: JSON.stringify(files) });
+
+    return [{ reused: false }];
+  },
+});
+```
+
+## Types and schemas
+
+Types: `CacheEntry`, `CacheMap`, `FerryContext`, `Lock`, `LockEntry`, `OutputDefinition`, `OutputResult`, `OutputSchema`, `RunOutputArgs`.
+
+Zod schemas: `cacheEntrySchema`, `cacheMapSchema`, `lockEntrySchema`, `lockSchema`, `outputResultSchema`.

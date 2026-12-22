@@ -21,7 +21,7 @@ Read the guideline before working in its area:
 - `.claude/guidelines/typescript.md` – TypeScript: exports, one symbol per file, naming, constants, env.
 - `.claude/guidelines/validations.md` – zod schemas: where they live, the config schema and `schema.json`.
 - `.claude/guidelines/outputs.md` – output types: one package each, `defineOutput`, imports only from `ferryassets/core`, registration, the cache.
-- `.claude/guidelines/documentation.md` – `README.md`: what it covers, examples that run.
+- `.claude/guidelines/documentation.md` – `README.md` and the documentation site `apps/docs`: what they cover, examples that run.
 - `.claude/workbench.md` – how the review workbench groups changes.
 
 ## Repository map
@@ -37,6 +37,7 @@ A pnpm workspace. Only `ferryassets` is published; the other packages are privat
   - `scripts/writeJsonSchema.mjs` – writes `schema.json` from the built config schema (`pnpm build`); gitignored, shipped to npm, referenced by `$schema`.
 - `libs/core/` – `@ferryassets/core` (private), shipped as `ferryassets/core`: `defineOutput`, the types of a run and the helpers outputs share (source listing, the cache, the lock). Everything imports it as `ferryassets/core`; `paths` in `tsconfig.json`, the vitest alias and the tsup config map that name to its source.
 - `libs/output-<type>/` – one private package per output type (`@ferryassets/output-avif`, …). Written so the `src` folder works unchanged when copied into another project. See `outputs.md`.
+- `apps/docs/` – the documentation site `ferryassets.orukami.cz` in Mintlify (private, English). `pnpm --filter @ferryassets/docs dev` (port 8072), `broken-links`. See `documentation.md`.
 - `scripts/copyPackageFiles.mjs` – copies `README.md` and `LICENSE` into `libs/ferryassets` before a build, so npm ships them.
 - `scripts/checkRelease.mjs` – the guard in front of `version-packages`, `prepare-release` and `release`: stops unless on `main` with a clean working tree, and with changesets pending (`--pending`) or none left (`--none`).
 - `LICENSE` – MIT.

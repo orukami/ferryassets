@@ -1,0 +1,43 @@
+---
+title: 'Changelog'
+description: 'What changed in each release.'
+icon: 'clock-rotate-left'
+rss: true
+---
+
+<Update label="1.0.0" description="December 20, 2026" tags={["Custom outputs", "Breaking"]}>
+  Write your own output types, with stricter configs and clearer errors. The cache and the locks of the built-in outputs stay valid.
+
+  **New**
+
+  - Add an output type with `defineOutput()` and list it in `ferryassets.config.ts`. See [Write your own output](/custom-outputs/define-output).
+  - An output with the `type` of a built-in one replaces it, so you can [change a built-in output](/custom-outputs/copy-a-built-in). Its cached files are kept apart.
+  - The [library API](/reference/api) takes your own types too: `ferryAssets({ outputs })`, with `loadProjectConfig()` to read them from the config.
+
+  **Breaking**
+
+  - zod 4 is a peer dependency. Install it next to ferryassets.
+  - An unknown or misspelled option in a `ferryassets.json` fails the run, and the editor flags it.
+  - Two sources of an `avif` output that become the same file, such as `hero.png` and `hero.jpg`, fail the run.
+  - Only `ferryassets`, `ferryassets/core`, `ferryassets/package.json` and `ferryassets/schema.json` can be imported. Deep imports such as `ferryassets/dist/…` no longer work.
+
+  **Fixed**
+
+  - `android-res` with a prefix that ends in `_`, `-` or `.` deletes its own old files.
+  - Absolute target paths work on Windows.
+  - An invalid `ferryassets.json` or a failing output is reported with the path of the config.
+  - One invalid entry in the shared cache no longer discards the whole cache.
+</Update>
+
+<Update label="0.2.1" description="December 13, 2026" tags={["android-res"]}>
+  - New output type [`android-res`](/outputs/android-res) for images in an Android app.
+</Update>
+
+<Update label="0.2.0" description="November 4, 2026" tags={["avif"]}>
+  - `avif` outputs are recorded in a `ferryassets.lock.json`, so committed images stay the same on every machine. Commit it, see [Lock](/config/lock).
+  - Outputs of one config with the same settings encode an image only once, also on the first run.
+</Update>
+
+<Update label="0.1.0" description="November 4, 2026" tags={["First release"]}>
+  - The `ferryassets` command with the output types [`avif`](/outputs/avif), [`copy`](/outputs/copy), [`ios-catalog`](/outputs/ios-catalog) and [`ios-bundle`](/outputs/ios-bundle), and one cache shared by all worktrees.
+</Update>

@@ -1,0 +1,57 @@
+---
+title: 'Library API'
+description: 'Run ferryassets from your own code.'
+icon: 'cube'
+---
+
+The same run as the command, for a build script:
+
+```ts scripts/ferry.mts
+import { ferryAssets, loadProjectConfig, resolveCacheDir, resolveRootDir } from 'ferryassets';
+
+const rootDir = resolveRootDir({ cwd: process.cwd() });
+const { outputs } = await loadProjectConfig({ rootDir });
+
+const summary = await ferryAssets({ rootDir, cacheDir: resolveCacheDir({ rootDir }), outputs });
+```
+
+## ferryAssets
+
+Runs every config under the root. Rejects when one of them fails.
+
+<ParamField path="rootDir" type="string" required>
+  Directory to search for configs. Use an absolute path.
+</ParamField>
+
+<ParamField path="cacheDir" type="string" required>
+  Where to keep the cache.
+</ParamField>
+
+<ParamField path="outputs" type="OutputDefinition[]">
+  Your own output types. `ferryAssets()` does not read `ferryassets.config.ts` by itself; pass what `loadProjectConfig()` returns.
+</ParamField>
+
+It resolves to a summary:
+
+<ResponseField name="configs" type="number">
+  Configs found.
+</ResponseField>
+
+<ResponseField name="files" type="number">
+  Files the outputs took care of, including those kept or taken from the cache.
+</ResponseField>
+
+<ResponseField name="reused" type="number">
+  How many of them were kept or taken from the cache.
+</ResponseField>
+
+## Helpers
+
+| Function                                 | Returns                                                                                                     |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `resolveRootDir({ cwd })`                | The top of the git checkout, or `cwd` outside git                                                           |
+| `resolveCacheDir({ rootDir, cacheDir })` | The [cache directory](/config/cache). `cacheDir` is optional and wins. The environment variable is not read |
+| `loadProjectConfig({ rootDir })`         | A promise of `{ outputs }` from `ferryassets.config.ts`, empty when there is none                           |
+| `defineConfig(config)`                   | The same config, typed                                                                                      |
+
+`configSchema` is the zod schema of a `ferryassets.json` with the built-in types. The exported types are `Config`, `ProjectConfig`, `FerryAssetsArgs` and `FerryAssetsSummary`.

@@ -1,0 +1,38 @@
+---
+title: 'Lock'
+description: 'Why committed images stay the same on every machine.'
+icon: 'lock'
+---
+
+AVIF encoders do not write the same bytes everywhere: another CPU or thread count is enough to get a different file from the same source. Without a lock, a teammate who runs the command could see changed images in `git status` without having changed anything.
+
+`ferryassets.lock.json` prevents that. It appears next to every config with an `avif` output. **Commit it.**
+
+```json assets/blog/ferryassets.lock.json
+{
+  "version": 1,
+  "outputs": {
+    "../../apps/site/public/blog": {
+      "hero.avif": {
+        "source": "698cd99bab91fd12815d52a56af6dccd9636e4f9",
+        "output": "0cca542831448729089237be32f3e60e01063f88"
+      }
+    }
+  }
+}
+```
+
+- `source` is the hash of the source file and the settings.
+- `output` is the hash of the file that was written.
+
+## What it does
+
+When the file on disk matches its entry, it stays as it is and nothing is encoded, even with an empty cache. An entry changes only when its source or settings do.
+
+## Outputs you do not commit
+
+Commit the lock even when git ignores the images. A fresh clone then encodes its own files, whose bytes may differ, and the lock still does not change.
+
+## Merge conflicts
+
+The lock is generated, so do not merge it by hand. Resolve the sources and configs first, take the lock and the encoded images from the same side of the merge, and run `npx ferryassets`. It updates whatever no longer matches.

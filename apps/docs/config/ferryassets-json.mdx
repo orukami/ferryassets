@@ -1,0 +1,65 @@
+---
+title: 'ferryassets.json'
+description: 'The config next to your source files.'
+icon: 'file-code'
+---
+
+Each directory of sources has its own `ferryassets.json`. Image outputs take the files right next to it; images in a subdirectory need a config of their own there.
+
+```json assets/brand/ferryassets.json
+{
+  "$schema": "https://unpkg.com/ferryassets/schema.json",
+  "outputs": [
+    {
+      "type": "copy",
+      "files": {
+        "logo.svg": { "to": ["apps/site/public/logo.svg", "apps/docs/logo.svg"] }
+      }
+    },
+    {
+      "type": "ios-catalog",
+      "to": "apps/ios/App/Brand.xcassets",
+      "prefix": "brand",
+      "width": 512
+    }
+  ]
+}
+```
+
+<ParamField path="$schema" type="string">
+  The JSON Schema for your editor. The run ignores it.
+</ParamField>
+
+<ParamField path="outputs" type="array" required>
+  At least one output. Each has a `type` and the options of that type, see [Outputs](/outputs/overview). They run in the order you write them.
+</ParamField>
+
+## Paths
+
+What a target path is relative to depends on the output type:
+
+| Output                                             | `to` is relative to                          |
+| -------------------------------------------------- | -------------------------------------------- |
+| `avif`, also its `manifest.path`                   | The directory of the config                  |
+| `copy`, `ios-catalog`, `ios-bundle`, `android-res` | The [root](/reference/cli) of the repository |
+
+An absolute path can reach another repository. When that repository is not on the machine, `copy`, `ios-catalog`, `ios-bundle` and `android-res` skip the target with a warning, and the run goes on.
+
+## Where configs are found
+
+The run searches the whole root and skips directories with these names, at any depth:
+
+`node_modules`, `dist`, `.next`, `out`, `.git`, `worktrees`, `build`, `.build`, `DerivedData`, `xcuserdata`, `.swiftpm`
+
+## Editor help
+
+`https://unpkg.com/ferryassets/schema.json` describes the latest release. To follow the version you have installed, point `$schema` at the package instead:
+
+```json assets/blog/ferryassets.json {2}
+{
+  "$schema": "../../node_modules/ferryassets/schema.json",
+  "outputs": [{ "type": "avif", "to": "../../apps/site/public/blog" }]
+}
+```
+
+The schema knows only the built-in types, so the editor flags the `type` of a [custom output](/custom-outputs/define-output). The run checks it against your own schema.

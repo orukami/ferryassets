@@ -1,0 +1,50 @@
+---
+title: 'ios-bundle'
+description: 'Place images into a folder of an iOS app, readable by file URL.'
+icon: 'folder'
+---
+
+Puts every PNG of the directory into a plain folder of the app target. Use it when the code needs a file URL, which an asset catalog cannot give. For images you only show, use [`ios-catalog`](/outputs/ios-catalog).
+
+```json assets/covers/ferryassets.json
+{
+  "$schema": "https://unpkg.com/ferryassets/schema.json",
+  "outputs": [
+    {
+      "type": "ios-bundle",
+      "to": "apps/ios/App/Resources/Covers",
+      "prefix": "cover",
+      "width": 800
+    }
+  ]
+}
+```
+
+`summer.png` becomes `cover-summer.png`:
+
+```swift
+let url = Bundle.main.url(forResource: "cover-summer", withExtension: "png")
+```
+
+<Warning>
+  The folder in `to` is emptied on every run. Keep nothing else in it.
+</Warning>
+
+## Options
+
+<ParamField path="to" type="string" required>
+  The folder, relative to the root of the repository, or absolute. It must sit directly in a folder named `Resources`, so that a mistyped path never empties the app itself.
+</ParamField>
+
+<ParamField path="prefix" type="string" required>
+  Put before every file name, joined by `-`. The app bundle is flat, so the prefix keeps names unique.
+</ParamField>
+
+<ParamField path="width" type="integer">
+  Target width in pixels, keeping the aspect ratio. A smaller source is enlarged. Without it, the PNG is copied as it is.
+</ParamField>
+
+## Good to know
+
+- The folder is created when missing. When the `Resources` folder itself does not exist, the output is skipped with a warning.
+- Only PNG files are used. Two outputs must not share one folder, because each empties it.

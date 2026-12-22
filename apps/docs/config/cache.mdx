@@ -1,0 +1,39 @@
+---
+title: 'Cache'
+description: 'Where encoded files are kept and for how long.'
+icon: 'box-archive'
+---
+
+Encoding AVIF is slow, so every encoded file is kept under a hash of its source bytes and settings. When the same combination comes up again, in any output, branch or worktree, the file is copied instead.
+
+Of the built-in types, only `avif` uses the cache. The others write their files on every run.
+
+## Where it is
+
+The first row that applies wins:
+
+| When                            | Cache directory                                            |
+| ------------------------------- | ---------------------------------------------------------- |
+| `--cache-dir <dir>` is given    | That directory                                             |
+| `FERRYASSETS_CACHE_DIR` is set  | That directory                                             |
+| The root is in a git repository | `<git common dir>/ferryassets`, usually `.git/ferryassets` |
+| Otherwise                       | `node_modules/.cache/ferryassets` in the root              |
+
+The main checkout and all its worktrees share the git common dir. Git never commits anything in it, so there is nothing to add to `.gitignore`.
+
+## What is in it
+
+```text
+.git/ferryassets/
+  cache.json                                   size, placeholder and last use of every file
+  files/
+    698cd99bab91fd12815d52a56af6dccd9636e4f9   one encoded file, named by its hash
+```
+
+## What makes an image encode again
+
+A change of the source file, or of `width`, `height`, `fit`, `transparent`, `quality` or `manifest.lqip`. Renaming the source, moving the output or changing the rest of the manifest does not.
+
+## Cleaning up
+
+An entry no run has used for 30 days is removed together with its file, at the end of the next run. The whole directory is safe to delete: the next run fills it again.

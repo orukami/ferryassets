@@ -1,0 +1,52 @@
+---
+title: 'ios-catalog'
+description: 'Place images into an Xcode asset catalog.'
+icon: 'apple'
+---
+
+Puts every PNG of the directory into an asset catalog, one image set per file. Swift reads the image by its name.
+
+```json assets/illustrations/ferryassets.json
+{
+  "$schema": "https://unpkg.com/ferryassets/schema.json",
+  "outputs": [
+    {
+      "type": "ios-catalog",
+      "to": "apps/ios/App/Illustrations.xcassets",
+      "prefix": "illustration",
+      "width": 1024
+    }
+  ]
+}
+```
+
+`welcome.png` becomes `illustration-welcome`:
+
+```swift
+Image("illustration-welcome")
+```
+
+<Warning>
+  The catalog in `to` is emptied on every run. Give the output a catalog of its own, never the `Assets.xcassets` with your app icon and colors.
+</Warning>
+
+## Options
+
+<ParamField path="to" type="string" required>
+  The catalog, relative to the root of the repository, or absolute. It must end with `.xcassets`.
+</ParamField>
+
+<ParamField path="prefix" type="string" required>
+  Put before every image name, joined by `-`. All catalogs of an app share one namespace, so the prefix keeps names unique.
+</ParamField>
+
+<ParamField path="width" type="integer">
+  Target width in pixels, keeping the aspect ratio. A smaller source is enlarged. Without it, the PNG is copied as it is.
+</ParamField>
+
+## Good to know
+
+- The catalog is created when missing. When the directory it belongs to does not exist, the output is skipped with a warning.
+- The catalog has to belong to your app target in Xcode. New images then need no change there.
+- Each image is written once, for all scales, and is rendered with its original colors.
+- Only PNG files are used. Two outputs must not share one catalog, because each empties it.

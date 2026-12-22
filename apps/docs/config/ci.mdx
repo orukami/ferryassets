@@ -1,0 +1,53 @@
+---
+title: 'Continuous integration'
+description: 'Keep the cache between CI runs.'
+icon: 'arrows-rotate'
+---
+
+If your AVIF files are committed together with the lock, CI has none to encode. If git ignores them, keep the cache between runs so that only changed images are encoded.
+
+## GitHub Actions
+
+```yaml .github/workflows/build.yml {9-14}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/cache@v4
+        with:
+          path: .git/ferryassets
+          key: ${{ runner.os }}-ferryassets-${{ hashFiles('**/ferryassets.json', 'assets/**') }}
+          restore-keys: |
+            ${{ runner.os }}-ferryassets-
+      - run: npm ci
+      - run: npx ferryassets
+```
+
+- Put the cache step after the checkout, which creates `.git`.
+- Replace `assets/**` with the directories of your sources.
+- `restore-keys` brings back the latest cache when a source has changed, so the unchanged images are still reused.
+
+## Other providers
+
+If your provider cannot cache a path inside `.git`, choose another directory and add it to `.gitignore`:
+
+```bash
+FERRYASSETS_CACHE_DIR=.cache/ferryassets npx ferryassets
+```
+
+## Checking that outputs are up to date
+
+When you commit the outputs, you can fail the build if someone changed a source and forgot to run the command:
+
+```bash
+npx ferryassets
+test -z "$(git status --porcelain)"
+```
+
+<Note>
+  This check suits `avif` and `copy`. `android-res`, and the iOS outputs with a `width`, encode their files on every run without a lock, so another machine may write different bytes.
+</Note>

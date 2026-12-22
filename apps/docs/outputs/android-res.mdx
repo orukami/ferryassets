@@ -1,0 +1,79 @@
+---
+title: 'android-res'
+description: 'Place images into the resources of an Android app.'
+icon: 'android'
+---
+
+Puts every image of the directory (`png`, `jpg`, `jpeg`, `webp`, `tiff`) into a `drawable-*` or `raw` folder, as WebP or PNG with a valid resource name.
+
+```json assets/illustrations/ferryassets.json
+{
+  "$schema": "https://unpkg.com/ferryassets/schema.json",
+  "outputs": [
+    {
+      "type": "android-res",
+      "to": "apps/android/app/src/main/res/drawable-nodpi",
+      "prefix": "illustration",
+      "width": 1024
+    }
+  ]
+}
+```
+
+`Upload-Failed.png` becomes `illustration_upload_failed.webp`:
+
+```kotlin
+painterResource(R.drawable.illustration_upload_failed)
+```
+
+## Options
+
+<ParamField path="to" type="string" required>
+  A `drawable`, `drawable-*` or `raw` folder directly in a `res` folder, relative to the root of the repository, or absolute. Use `raw` for files the code opens as bytes.
+</ParamField>
+
+<ParamField path="prefix" type="string" required>
+  Put before every file name. It also marks the files this output owns, see [Sharing a folder](#sharing-a-folder). It must contain a letter or a digit.
+</ParamField>
+
+<ParamField path="format" type="'webp' | 'png'" default="webp">
+  Format of the files. AVIF is not offered, because Android's `aapt2` does not take it as a drawable resource.
+</ParamField>
+
+<ParamField path="quality" type="integer" default="90">
+  WebP quality from 1 to 100, where 100 is lossless. Ignored for `png`.
+</ParamField>
+
+<ParamField path="width" type="integer">
+  Maximum width in pixels, keeping the aspect ratio. A smaller source is not enlarged.
+</ParamField>
+
+<ParamField path="files" type="string[]">
+  Use only these sources, given as names without the extension. A name that matches nothing fails the run.
+</ParamField>
+
+<ParamField path="stripNumberPrefix" type="boolean" default="false">
+  Drops a leading `12-` or `2026-01-31-` from the file name before the prefix is added.
+</ParamField>
+
+## Resource names
+
+The name is `<prefix>-<file name>` in lowercase, with every run of characters other than letters `a-z` and digits replaced by one `_`. A name that would start with a digit gets a leading `_`.
+
+| Prefix              | Source                | Resource                         |
+| ------------------- | --------------------- | -------------------------------- |
+| `illustration`      | `Upload-Failed.png`   | `illustration_upload_failed`     |
+| `app-illustrations` | `empty state 2.png`   | `app_illustrations_empty_state_2` |
+| `3d`                | `box.png`             | `_3d_box`                        |
+
+Two sources that get the same name fail the run before this output deletes anything.
+
+## Sharing a folder
+
+Several outputs can write into one folder. On every run, each deletes and rewrites only the files that start with its own prefix and `_`. Everything else stays, including your hand-made drawables.
+
+<Warning>
+  Do not let one prefix begin another in the same folder. An output with the prefix `app` owns every `app_*` file, so it would also delete those of `app-illustrations`.
+</Warning>
+
+The folder is created when missing. When the `res` folder itself does not exist, the output is skipped with a warning.

@@ -1,0 +1,117 @@
+---
+title: 'Write your own output'
+description: 'Add an output type to your project with defineOutput().'
+icon: 'code'
+---
+
+An output type is a [zod](https://zod.dev) schema of its options and a `run` function. The built-in types are written the same way.
+
+This one writes a text into a file:
+
+<Steps>
+  <Step title="Write the output">
+    ```ts tools/stamp/stampOutput.ts
+    import { writeFileSync } from 'node:fs';
+    import { resolve } from 'node:path';
+    import { defineOutput } from 'ferryassets/core';
+    import { z } from 'zod';
+
+    export const stampOutput = defineOutput({
+      schema: z.strictObject({
+        type: z.literal('stamp'),
+        to: z.string().describe('File to write, relative to the config file.'),
+        text: z.string(),
+      }),
+      run: async ({ sourceDir, params }) => {
+        writeFileSync(resolve(sourceDir, params.to), params.text);
+
+        return [{ reused: false }];
+      },
+    });
+    ```
+
+    - `type` is the name you will use in `ferryassets.json`. It must be one string literal.
+    - `z.strictObject` makes a misspelled option fail the run, as it does in the built-in types.
+    - `run` returns one result for each file it wrote.
+
+  </Step>
+  <Step title="List it in ferryassets.config.ts">
+    Create the file in the root of the repository:
+
+    ```ts ferryassets.config.ts
+    import { defineConfig } from 'ferryassets';
+    import { stampOutput } from './tools/stamp/stampOutput.js';
+
+    export default defineConfig({ outputs: [stampOutput] });
+    ```
+
+    The `.js` extension finds the `.ts` file and is valid with every `moduleResolution`.
+
+  </Step>
+  <Step title="Use it">
+    ```json assets/meta/ferryassets.json
+    {
+      "outputs": [{ "type": "stamp", "to": "VERSION", "text": "1.0" }]
+    }
+    ```
+
+    The next `npx ferryassets` writes `assets/meta/VERSION`.
+
+  </Step>
+</Steps>
+
+## What run gets
+
+<ResponseField name="sourceDir" type="string">
+  Absolute path of the directory with the config.
+</ResponseField>
+
+<ResponseField name="params" type="object">
+  The options from `ferryassets.json`, checked and typed by your schema, with its defaults filled in.
+</ResponseField>
+
+<ResponseField name="context" type="FerryContext">
+  <Expandable title="properties" defaultOpen>
+    <ResponseField name="rootDir" type="string">
+      Root of the run. Resolve targets against it when they belong to the repository rather than to the config.
+    </ResponseField>
+    <ResponseField name="cacheDir" type="string">
+      The [cache](/config/cache) directory.
+    </ResponseField>
+    <ResponseField name="cacheMap" type="CacheMap">
+      What the cache knows about each file, keyed by hash.
+    </ResponseField>
+    <ResponseField name="cacheNamespace" type="string">
+      `project` for your outputs, empty for the built-in ones. An output that caches files must mix it into its hash.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## What run returns
+
+An array with one object per written file. The run checks it and fails when it does not fit.
+
+<ResponseField name="reused" type="boolean" required>
+  Whether the file came from the cache. Used for the summary at the end of the run.
+</ResponseField>
+
+<ResponseField name="cache" type="{ hash, entry }">
+  Only when you keep the file in the cache: its hash and its `CacheEntry` (`width`, `height`, `lastUsedAt` and an optional `lqip`).
+</ResponseField>
+
+<ResponseField name="lock" type="{ to, fileName, entry }">
+  Only when the file belongs in the [lock](/config/lock): its output directory, its name and its `LockEntry` (`source`, `output`).
+</ResponseField>
+
+For caching and locking, start from a [copy of `avif`](/custom-outputs/copy-a-built-in), which does both.
+
+## The config file
+
+- It can be named `ferryassets.config.ts`, `.mts`, `.js` or `.mjs`. The first one found, in this order, is used. TypeScript runs without a build step.
+- `ferryassets` and `ferryassets/core` in it always mean the version that runs it, even if it is not installed in the root. `zod` and other packages come from your project, so install them where the config can find them.
+- An output with the `type` of a built-in one replaces it.
+- Two outputs with the same `type`, a misspelled key or a missing default export fail the run.
+
+<Warning>
+  The config is code: `npx ferryassets` runs it with your permissions. Read it before running the command in a repository you do not trust.
+</Warning>

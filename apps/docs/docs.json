@@ -1,0 +1,69 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "name": "ferryassets",
+  "description": "Ferry source assets to every place that needs them: encoded, resized or copied, with one cache shared by all git worktrees.",
+  "colors": {
+    "primary": "#2F7D5B",
+    "light": "#5FBF93",
+    "dark": "#256449"
+  },
+  "background": {
+    "color": {
+      "light": "#F4F7F9",
+      "dark": "#12181D"
+    }
+  },
+  "logo": {
+    "light": "/logo/light.svg",
+    "dark": "/logo/dark.svg",
+    "href": "/"
+  },
+  "favicon": "/favicon.svg",
+  "contextual": {
+    "options": ["copy", "view", "claude", "chatgpt"],
+    "display": "header"
+  },
+  "navigation": {
+    "global": {
+      "anchors": [
+        {
+          "anchor": "GitHub",
+          "icon": "github",
+          "href": "https://github.com/orukami/ferryassets"
+        },
+        {
+          "anchor": "npm",
+          "icon": "npm",
+          "href": "https://www.npmjs.com/package/ferryassets"
+        }
+      ]
+    },
+    "groups": [
+      {
+        "group": "Getting started",
+        "pages": ["index", "quickstart", "how-it-works"]
+      },
+      {
+        "group": "Configuration",
+        "pages": ["config/ferryassets-json", "config/cache", "config/lock", "config/ci"]
+      },
+      {
+        "group": "Outputs",
+        "pages": ["outputs/overview", "outputs/avif", "outputs/copy", "outputs/ios-catalog", "outputs/ios-bundle", "outputs/android-res"]
+      },
+      {
+        "group": "Custom outputs",
+        "pages": ["custom-outputs/define-output", "custom-outputs/copy-a-built-in", "custom-outputs/core"]
+      },
+      {
+        "group": "Reference",
+        "pages": ["reference/cli", "reference/api", "reference/troubleshooting"]
+      },
+      {
+        "group": "Other",
+        "pages": ["changelog"]
+      }
+    ]
+  }
+}

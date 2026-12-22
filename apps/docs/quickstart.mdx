@@ -1,0 +1,100 @@
+---
+title: 'Quickstart'
+description: 'Encode a directory of images for a website.'
+icon: 'rocket'
+---
+
+You need Node 20 or later and a repository with some images in it.
+
+<Steps>
+  <Step title="Install">
+    <CodeGroup>
+      ```bash npm
+      npm install -D ferryassets zod
+      ```
+
+      ```bash pnpm
+      pnpm add -D ferryassets zod
+      ```
+
+      ```bash yarn
+      yarn add -D ferryassets zod
+      ```
+    </CodeGroup>
+
+    `zod` (version 4) is a peer dependency. ferryassets checks your configs with it, and your own output types use the same copy.
+
+  </Step>
+  <Step title="Put a config next to your images">
+    Say your blog images are in `assets/blog`. Create `ferryassets.json` in the same directory:
+
+    ```json assets/blog/ferryassets.json
+    {
+      "$schema": "https://unpkg.com/ferryassets/schema.json",
+      "outputs": [
+        {
+          "type": "avif",
+          "to": "../../apps/site/public/blog",
+          "width": 1400
+        }
+      ]
+    }
+    ```
+
+    - `$schema` gives you completion and checks in the editor.
+    - `outputs` lists where the files go. This one encodes every image of the directory to AVIF, 1400 px wide.
+    - `to` of an `avif` output is relative to the config. The directory is created when it is missing.
+
+  </Step>
+  <Step title="Run it">
+    ```bash
+    npx ferryassets
+    ```
+
+    With two images in the directory, it prints:
+
+    ```text
+    Ferrying assets — found 1 config(s).
+
+    assets/blog
+      avif — 2 images to ../../apps/site/public/blog
+
+    All done — 1 config(s), 2 files written, 0 from the cache.
+    ```
+
+    The command finds every `ferryassets.json` in the repository, whichever subdirectory you run it from.
+
+  </Step>
+  <Step title="Run it again">
+    ```text
+    assets/blog
+      avif — 2 images to ../../apps/site/public/blog (2 from the cache)
+    ```
+
+    Nothing was encoded this time. Change an image or a setting, and only the files it affects are encoded.
+
+  </Step>
+  <Step title="Commit the config and the lock">
+    Commit `ferryassets.json` and the `ferryassets.lock.json` that appeared next to it. The encoded files can be committed too, or ignored by git and written before each build:
+
+    ```json package.json {3}
+    {
+      "scripts": {
+        "build": "ferryassets && next build"
+      }
+    }
+    ```
+
+  </Step>
+</Steps>
+
+## Next
+
+<CardGroup cols={2}>
+  <Card title="avif" icon="image" href="/outputs/avif">
+    Sizes, quality and a typed manifest with blurred placeholders.
+  </Card>
+  <Card title="Continuous integration" icon="arrows-rotate" href="/config/ci">
+    Keep the cache between CI runs.
+  </Card>
+</CardGroup>

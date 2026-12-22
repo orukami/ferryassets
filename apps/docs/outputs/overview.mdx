@@ -1,0 +1,41 @@
+---
+title: 'Outputs'
+sidebarTitle: 'Overview'
+description: 'Everything a source can become.'
+icon: 'ship'
+---
+
+An output says what to do with the files next to the config. One config can list any number of them, also several of the same type.
+
+<CardGroup cols={2}>
+  <Card title="avif" icon="image" href="/outputs/avif">
+    Images for the web, resized, with an optional typed manifest.
+  </Card>
+  <Card title="copy" icon="copy" href="/outputs/copy">
+    Logos, licenses, videos and other files, as they are.
+  </Card>
+  <Card title="ios-catalog" icon="apple" href="/outputs/ios-catalog">
+    Images in an Xcode asset catalog, read by name.
+  </Card>
+  <Card title="ios-bundle" icon="folder" href="/outputs/ios-bundle">
+    Images in a folder of an iOS app, read by file URL.
+  </Card>
+  <Card title="android-res" icon="android" href="/outputs/android-res">
+    Images in a `drawable-*` or `raw` folder of an Android app.
+  </Card>
+  <Card title="Your own" icon="code" href="/custom-outputs/define-output">
+    Anything else, written in TypeScript.
+  </Card>
+</CardGroup>
+
+## Compared
+
+| Type          | Sources                              | Writes        | Cache and lock | When the target is missing                       |
+| ------------- | ------------------------------------ | ------------- | -------------- | ------------------------------------------------ |
+| `avif`        | `png`, `jpg`, `jpeg`, `webp`, `tiff` | AVIF          | Yes            | Created                                          |
+| `copy`        | The files you list                   | The same file | No             | Created, but skipped when its directory is missing |
+| `ios-catalog` | `png`                                | PNG           | No             | Created, but skipped when its parent is missing  |
+| `ios-bundle`  | `png`                                | PNG           | No             | Created, but skipped when its parent is missing  |
+| `android-res` | `png`, `jpg`, `jpeg`, `webp`, `tiff` | WebP or PNG   | No             | Created, but skipped when its parent is missing  |
+
+A skipped target prints a warning and does not fail the run.

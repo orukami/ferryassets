@@ -1,0 +1,55 @@
+---
+title: 'Troubleshooting'
+description: 'What the messages mean and what to do.'
+icon: 'life-ring'
+---
+
+<AccordionGroup>
+  <Accordion title="found 0 config(s)">
+    There is no `ferryassets.json` under the root. Check that you run the command in the right repository, and that the config is not in a [skipped directory](/config/ferryassets-json#where-configs-are-found) such as `build` or `out`.
+  </Accordion>
+
+  <Accordion title="Unrecognized key">
+    ```text
+    Invalid assets/blog/ferryassets.json:
+    ✖ Unrecognized key: "widht"
+      → at outputs[0]
+    ```
+
+    An option is misspelled or belongs to another output type. `outputs[0]` is the first output of the config.
+
+  </Accordion>
+
+  <Accordion title="skipped, target directory not found">
+    `copy` does not create directories. Create the directory of the target, or fix the path: it is relative to the root of the repository, not to the config.
+
+    The iOS and Android outputs print `skipped, directory not found` when the folder that should hold their target is missing. If that app is not on your machine, ignore it.
+
+  </Accordion>
+
+  <Accordion title="source not found">
+    A file listed in `files` does not exist. For `avif` and `android-res`, write the name without the extension: `hero`, not `hero.png`. For `copy`, write the full name.
+  </Accordion>
+
+  <Accordion title="both become …">
+    Two sources would end up as one file, for example `hero.png` and `hero.jpg`, or `01-hero.png` and `02-hero.png` with `stripNumberPrefix`. Rename or remove one of them.
+  </Accordion>
+
+  <Accordion title="the path must stay inside the repository">
+    A relative `to` leads out of the repository. To write into another repository, use an absolute path.
+  </Accordion>
+
+  <Accordion title="Invalid ferryassets.config.ts: no default export">
+    Export the config as `export default defineConfig({ outputs: [...] })`.
+  </Accordion>
+
+  <Accordion title="An image does not change after I edited my copy of avif">
+    The cache still serves the file your old code made. Give [`ENCODER_ID`](/custom-outputs/copy-a-built-in#when-you-change-how-avif-encodes) a new value.
+  </Accordion>
+
+  <Accordion title="An old image is still there">
+    `avif` and `copy` never delete anything. Remove the file of a deleted or renamed source yourself.
+  </Accordion>
+</AccordionGroup>
+
+Something else? [Open an issue](https://github.com/orukami/ferryassets/issues) with the exact message, your `ferryassets.json` and your ferryassets, Node and OS versions.

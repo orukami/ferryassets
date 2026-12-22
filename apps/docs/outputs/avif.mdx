@@ -1,0 +1,163 @@
+---
+title: 'avif'
+description: 'Encode images for the web, with an optional typed manifest.'
+icon: 'image'
+---
+
+Encodes every `png`, `jpg`, `jpeg`, `webp` and `tiff` of the directory to AVIF.
+
+```json assets/blog/ferryassets.json
+{
+  "$schema": "https://unpkg.com/ferryassets/schema.json",
+  "outputs": [
+    {
+      "type": "avif",
+      "to": "../../apps/site/public/blog",
+      "width": 1400,
+      "quality": 85
+    }
+  ]
+}
+```
+
+`hero.png` becomes `apps/site/public/blog/hero.avif`.
+
+## Options
+
+<ParamField path="to" type="string" required>
+  Directory for the AVIF files, relative to the config. Created when missing.
+</ParamField>
+
+<ParamField path="width" type="integer">
+  Target width in pixels. Without `height`, the aspect ratio is kept. Without both, the image keeps its size. A smaller source is enlarged.
+</ParamField>
+
+<ParamField path="height" type="integer">
+  Target height in pixels. Use it only together with `width`.
+</ParamField>
+
+<ParamField path="fit" type="'cover' | 'contain'" default="cover">
+  How the image fills `width` × `height`: `cover` crops what does not fit, `contain` shows the whole image and pads the rest.
+</ParamField>
+
+<ParamField path="transparent" type="boolean" default="false">
+  Makes the padding of `contain` transparent, for cut-out objects.
+</ParamField>
+
+<ParamField path="quality" type="integer" default="80">
+  AVIF quality from 1 to 100.
+</ParamField>
+
+<ParamField path="files" type="string[]">
+  Encode only these sources, given as names without the extension. A name that matches nothing fails the run. Without it, every image of the directory is encoded.
+</ParamField>
+
+<ParamField path="stripNumberPrefix" type="boolean" default="false">
+  Drops a leading `12-` or `2026-01-31-` from the output name and the manifest key.
+</ParamField>
+
+<ParamField path="manifest" type="object">
+  Also writes a TypeScript file with the path and size of every image, see [Manifest](#manifest).
+
+  <Expandable title="properties">
+    <ParamField path="path" type="string" required>
+      The TypeScript file to write, relative to the config.
+    </ParamField>
+    <ParamField path="exportName" type="string" required>
+      Name of the exported constant.
+    </ParamField>
+    <ParamField path="typeName" type="string" required>
+      Name of the exported type of one entry.
+    </ParamField>
+    <ParamField path="srcPrefix" type="string" required>
+      Put before every file name to form its `src`, such as `/blog/`.
+    </ParamField>
+    <ParamField path="lqip" type="boolean" default="false">
+      Adds a small blurred placeholder to every entry, as an inline WebP.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+## Manifest
+
+A path written by hand breaks silently when an image is renamed. A manifest turns that into a type error, and gives you the size of each image to prevent layout shift.
+
+```json assets/blog/ferryassets.json {8-14}
+{
+  "$schema": "https://unpkg.com/ferryassets/schema.json",
+  "outputs": [
+    {
+      "type": "avif",
+      "to": "../../apps/site/public/blog",
+      "width": 1400,
+      "manifest": {
+        "path": "../../apps/site/src/generated/blogImages.ts",
+        "exportName": "blogImages",
+        "typeName": "BlogImage",
+        "srcPrefix": "/blog/",
+        "lqip": true
+      }
+    }
+  ]
+}
+```
+
+The run writes this file, with a key for every source:
+
+```ts apps/site/src/generated/blogImages.ts
+// GENERATED FILE — do not edit by hand. Regenerate with `npx ferryassets`.
+export type BlogImage = {
+  src: string;
+  lqip: string;
+  width: number;
+  height: number;
+};
+
+export const blogImages = {
+  "hero": {
+    "src": "/blog/hero.avif",
+    "lqip": "data:image/webp;base64,UklGRj4AAABXRUJQ…",
+    "width": 1400,
+    "height": 788
+  }
+} satisfies Record<string, BlogImage>;
+```
+
+Use it in a component:
+
+```tsx apps/site/src/Hero.tsx
+import { blogImages } from './generated/blogImages';
+
+export const Hero = () => {
+  const { src, lqip, width, height } = blogImages.hero;
+
+  return <img src={src} width={width} height={height} alt="" style={{ backgroundImage: `url(${lqip})`, backgroundSize: 'cover' }} />;
+};
+```
+
+## Several sizes
+
+List one output per size, each with its own directory:
+
+```json assets/blog/ferryassets.json
+{
+  "$schema": "https://unpkg.com/ferryassets/schema.json",
+  "outputs": [
+    {
+      "type": "avif",
+      "to": "../../apps/site/public/blog/large",
+      "width": 1400
+    },
+    {
+      "type": "avif",
+      "to": "../../apps/site/public/blog/small",
+      "width": 480
+    }
+  ]
+}
+```
+
+## Good to know
+
+- Two sources that would become the same file, such as `hero.png` and `hero.jpg`, fail the run with both names.
+- Deleting or renaming a source leaves its old AVIF in place. Delete it yourself.

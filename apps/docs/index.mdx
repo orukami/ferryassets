@@ -1,0 +1,59 @@
+---
+title: 'Introduction'
+description: 'Ferry source assets to every place that needs them.'
+icon: 'house'
+---
+
+ferryassets takes the images, logos and other files your apps share and puts a copy into each app, in the format and size it needs. You keep one source, put a `ferryassets.json` next to it and list where it goes. One command runs every config in the repository.
+
+```bash
+npx ferryassets
+```
+
+## What you write
+
+```json assets/blog/ferryassets.json
+{
+  "$schema": "https://unpkg.com/ferryassets/schema.json",
+  "outputs": [
+    { "type": "avif", "to": "../../apps/site/public/blog", "width": 1400 },
+    {
+      "type": "android-res",
+      "to": "apps/android/app/src/main/res/drawable-nodpi",
+      "prefix": "blog"
+    }
+  ]
+}
+```
+
+## What you get
+
+With `hero.png` in `assets/blog`, the run writes a 1400 px wide AVIF for the site and a WebP with a valid resource name for the Android app:
+
+```text
+assets/blog/hero.png                          your source
+assets/blog/ferryassets.json                  your config
+assets/blog/ferryassets.lock.json             written, commit it
+apps/site/public/blog/hero.avif               written
+apps/android/…/drawable-nodpi/blog_hero.webp  written
+```
+
+## Why ferryassets
+
+- **Sources in one place.** The PNG, the logo or the license lives once, next to its config.
+- **Encoded once.** An AVIF is [cached](/config/cache) under a hash of its source and settings, so an unchanged image is not encoded again.
+- **One cache for every worktree.** The cache lives in the git common dir. A new worktree copies its AVIF files out of it instead of encoding them.
+- **Same files on every machine.** AVIF encoders write different bytes on different CPUs. The [lock](/config/lock) keeps a committed AVIF as it is until its source or settings change.
+- **Mistakes fail the run.** A misspelled option or a missing source stops it with a message that says what is wrong.
+- **Your own outputs.** When no output type fits, [write one](/custom-outputs/define-output) in TypeScript.
+
+## Next
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Encode your first directory of images in a few minutes.
+  </Card>
+  <Card title="Outputs" icon="ship" href="/outputs/overview">
+    Everything a source can become, for web, iOS and Android.
+  </Card>
+</CardGroup>

@@ -1,0 +1,65 @@
+---
+title: 'copy'
+description: 'Copy files as they are to any number of places.'
+icon: 'copy'
+---
+
+Copies the files you list without changing them. Use it for logos, licenses, videos and everything else that needs no encoding.
+
+```json assets/brand/ferryassets.json
+{
+  "$schema": "https://unpkg.com/ferryassets/schema.json",
+  "outputs": [
+    {
+      "type": "copy",
+      "files": {
+        "logo.svg": { "to": ["apps/site/public/logo.svg", "apps/docs/logo.svg"] },
+        "intro.mp4": { "to": ["apps/site/public/videos/intro.mp4"] }
+      }
+    }
+  ]
+}
+```
+
+## Options
+
+<ParamField path="files" type="object" required>
+  The files to copy. Each key is a file name relative to the config.
+
+  <Expandable title="properties of one file">
+    <ParamField path="to" type="string[]" required>
+      Target paths including the file name, relative to the root of the repository, or absolute. The name may differ from the source.
+    </ParamField>
+    <ParamField path="usage" type="string[]">
+      Notes for people about where else the file is used. The run ignores them.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+## Notes about usage
+
+Some places cannot be reached by a path, such as a store listing or an email service. Write them down, so whoever changes the file knows where to upload it again:
+
+```json assets/brand/ferryassets.json {8}
+{
+  "$schema": "https://unpkg.com/ferryassets/schema.json",
+  "outputs": [
+    {
+      "type": "copy",
+      "files": {
+        "logo.svg": {
+          "usage": ["Header of the newsletter template"],
+          "to": ["apps/site/public/logo.svg"]
+        }
+      }
+    }
+  ]
+}
+```
+
+## Good to know
+
+- `to` is a file, not a directory: write `apps/docs/logo.svg`, not `apps/docs`.
+- The directory of a target must already exist. When it does not, that target is skipped with a warning.
+- A source that does not exist fails the run.
+- Removing a file or a target from the config leaves the old copy in place. Delete it yourself.

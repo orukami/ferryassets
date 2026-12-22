@@ -1,6 +1,6 @@
 # Documentation Guidelines
 
-`README.md` is the documentation: GitHub and npm both show it.
+`README.md` is what GitHub and npm show. `apps/docs` is the full documentation, a Mintlify site at `ferryassets.orukami.cz`.
 
 ## What the README covers
 
@@ -12,7 +12,7 @@
 
 ## Examples run as written
 
-Every `ferryassets.json` in the README must pass `configSchema`, and every option, default and path in it is checked against the packages in `libs/` when it is written. A change of behaviour updates the README in the same change.
+Every `ferryassets.json` in the README and in `apps/docs` must pass `configSchema` (or the schema of the custom output it shows), and every option, default and path in it is checked against the packages in `libs/` when it is written. A change of behaviour updates the README and the docs pages in the same change.
 
 ## Made-up paths only
 
@@ -21,3 +21,14 @@ Examples use generic paths (`apps/site/public/blog`, `sources/`), never paths, n
 ## The README is written once
 
 The root `README.md` is what GitHub shows; `pnpm build` copies it into `libs/ferryassets` for npm. Edit only the root one.
+
+## Pages of the documentation site
+
+- English, plain sentences. `index`, `quickstart` and `how-it-works` at the top level.
+- `config/` – the config file, the cache, the lock and CI.
+- `outputs/` – `overview` and one page per built-in output type: what it does, an example, every option as a `ParamField`, then "Good to know".
+- `custom-outputs/` – `defineOutput()`, copying a built-in output, `ferryassets/core`.
+- `reference/` – the command line, the library API, troubleshooting.
+- `changelog.mdx` – one `<Update>` per release, written for users from `libs/ferryassets/CHANGELOG.md` when releasing.
+
+A new page is listed in `docs.json`. A renamed or deleted page gets an entry in `redirects` there, so its old URL keeps working.

@@ -1,0 +1,31 @@
+---
+title: 'Command line'
+description: 'Options of the ferryassets command.'
+icon: 'terminal'
+---
+
+```bash
+ferryassets [--root <dir>] [--cache-dir <dir>]
+```
+
+<ParamField path="--root" type="directory">
+  Where to look for configs and for `ferryassets.config.ts`. Targets of `copy` and of the iOS and Android outputs are relative to it. Defaults to the top of the current git checkout, or the current directory outside git.
+</ParamField>
+
+<ParamField path="--cache-dir" type="directory">
+  Where to keep the [cache](/config/cache). Defaults to `FERRYASSETS_CACHE_DIR`, then to `ferryassets` in the git common dir.
+</ParamField>
+
+<ParamField path="--help, -h">
+  Prints the usage.
+</ParamField>
+
+## Environment variables
+
+| Variable                | Meaning                                               |
+| ----------------------- | ----------------------------------------------------- |
+| `FERRYASSETS_CACHE_DIR` | Cache directory, used when `--cache-dir` is not given |
+
+## Exit code
+
+`0` when every output ran, also when some targets were skipped with a warning. `1` when something failed, with a message that says what. Configs run at the same time, so others may have written their files already. Fix the cause and run the command again.

@@ -1,0 +1,67 @@
+---
+title: 'How it works'
+description: 'What happens between the command and the files.'
+icon: 'gears'
+---
+
+ferryassets is one command, with no daemon and no service. A run reads your configs, writes the files and ends.
+
+```mermaid
+flowchart LR
+    A[Source and settings] --> B{File in place<br/>matches lock or cache?}
+    B -- yes --> K[Keep the file]
+    B -- no --> C{In the cache?}
+    C -- yes --> D[Copy it out]
+    C -- no --> E[Encode it and cache it]
+    E --> D
+```
+
+The diagram shows one image of an `avif` output, the only built-in type that uses the cache and the lock. The other types write their files on every run.
+
+## One run, step by step
+
+<Steps>
+  <Step title="Find the root">
+    The top of the current git checkout, or the current directory outside git. [`--root`](/reference/cli) sets another one.
+  </Step>
+  <Step title="Load your own output types">
+    When the root has a `ferryassets.config.ts`, its [custom outputs](/custom-outputs/define-output) join the built-in ones.
+  </Step>
+  <Step title="Find the configs">
+    Every `ferryassets.json` under the root, except in [skipped directories](/config/ferryassets-json#where-configs-are-found) such as `node_modules`.
+  </Step>
+  <Step title="Check each config">
+    A config is checked before any of its outputs runs. An unknown type or option fails the run.
+  </Step>
+  <Step title="Run the outputs">
+    Outputs of one config run in the order you wrote them. Different configs run at the same time, so none may depend on files another one writes.
+  </Step>
+  <Step title="Write the lock and the cache map">
+    Each config with an `avif` output gets its `ferryassets.lock.json`. At the end, the shared cache records what this run used.
+  </Step>
+</Steps>
+
+## Cache and lock
+
+They answer two different questions:
+
+|              | [Cache](/config/cache)                   | [Lock](/config/lock)                               |
+| ------------ | ---------------------------------------- | -------------------------------------------------- |
+| Question     | Has this image been encoded here before? | Is the file in the repository still the right one? |
+| Where        | `.git/ferryassets`, one per clone        | `ferryassets.lock.json`, next to each config       |
+| In git       | No                                       | Yes, commit it                                     |
+| When missing | Images without a lock are encoded again  | Outputs are only compared with the cache           |
+
+## Branches and worktrees
+
+Cached files are named by a hash of the source bytes and the settings, never by their output path. Two branches with different versions of `hero.png` therefore each find their own. Worktrees can also run at the same time: a cached file appears under its name only once it is complete.
+
+## What gets deleted
+
+| Output                                | What it removes                                                  |
+| ------------------------------------- | ---------------------------------------------------------------- |
+| [`ios-catalog`](/outputs/ios-catalog) | Everything in its `.xcassets` target, on every run               |
+| [`ios-bundle`](/outputs/ios-bundle)   | Everything in its target folder, on every run                    |
+| [`android-res`](/outputs/android-res) | Only files that start with its own prefix, on every run          |
+| [`avif`](/outputs/avif)               | Nothing. Delete the AVIF of a removed or renamed source yourself |
+| [`copy`](/outputs/copy)               | Nothing. Delete the copy of a removed file yourself              |

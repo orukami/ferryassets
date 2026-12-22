@@ -16,6 +16,7 @@ Extends the global `commit-fast` skill.
 - `[schema]` – `configSchema.ts`, `libs/ferryassets/scripts/writeJsonSchema.mjs`
 - `[build]` – `libs/ferryassets/tsup.config.mts`, `scripts/`, the workspace setup
 - `[readme]` – `README.md`, `CONTRIBUTING.md`
+- `[docs]` – `apps/docs`
 - `[claude]` – `CLAUDE.md`, `.claude/`
 - `[release]` – the commit `pnpm version-packages` makes (version, `libs/ferryassets/CHANGELOG.md`, used-up `.changeset/*.md`), always exactly `[release] version packages`
 - `[eslint]`, `[typescript]`, `[gitignore]`, `[deps]` – tooling
@@ -48,10 +49,14 @@ Runs before every commit, whatever is staged. The repository is public on GitHub
 - When anything is found: **do not commit**. List each finding as `file:line` with what it is and a suggested fix, and wait for the user. A real secret that was ever committed or pushed is rotated, not just deleted.
 - When nothing is found, say so in one line and go on.
 
-### README stays in line with the commit
+### README and docs stay in line with the commit
 
 Runs before every commit, whatever is staged.
 
-- Read `README.md` against the staged change: options, output types, defaults, cache locations, the command line and the examples.
+- Read `README.md` and the pages of `apps/docs` the staged change touches against it: options, output types, defaults, paths, cache locations, the lock, messages, the command line, the exports of `ferryassets` and `ferryassets/core`, and the examples. Find the pages by searching `apps/docs/**/*.mdx` for the changed names, not only by their titles.
+- A new output type gets its page in `apps/docs/outputs/`, an entry in `docs.json`, and its row and card in `outputs/overview.mdx`. A new or changed error message a user can meet goes into `reference/troubleshooting.mdx`.
+- A renamed or deleted page needs an entry in `redirects` of `docs.json`.
+- `apps/docs/changelog.mdx` is not touched here: it is written when releasing, so it never lists anything unreleased.
 - Fix anything the change makes wrong, outdated or missing yourself in the working tree, without staging it. Then stop before committing: list each change in one line and ask the user to look it over, so it lands in **the same commit** as the code.
+- When anything in `apps/docs` is staged or was fixed, run `pnpm --filter @ferryassets/docs broken-links`; a broken link stops the commit.
 - When nothing needs changing, say so in one line and commit.

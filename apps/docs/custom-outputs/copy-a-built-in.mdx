@@ -1,0 +1,40 @@
+---
+title: 'Change a built-in output'
+description: 'Copy a built-in output into your project and edit it.'
+icon: 'pen-to-square'
+---
+
+When a built-in type almost fits, copy it. Each one is a folder that imports only `ferryassets/core`, Node modules and npm packages, so it works in your project unchanged.
+
+<Steps>
+  <Step title="Copy its src folder">
+    Take it from the [repository](https://github.com/orukami/ferryassets/tree/main/libs), for example `libs/output-avif/src` into `tools/avif`.
+  </Step>
+  <Step title="Install what it needs">
+    The packages are listed in its `package.json`: `zod`, and `sharp` for every type that works with images. You need ferryassets 1.0 or later.
+  </Step>
+  <Step title="List it in the config">
+    ```ts ferryassets.config.ts
+    import { defineConfig } from 'ferryassets';
+    import { avifOutput } from './tools/avif/index.js';
+
+    export default defineConfig({ outputs: [avifOutput] });
+    ```
+
+    It has the `type` `avif`, so it now replaces the built-in one in every `ferryassets.json`. To keep both, change the `type` in its schema.
+
+  </Step>
+  <Step title="Edit it">
+    A copy never shares cached files with the built-in output, so its first run encodes everything again.
+  </Step>
+</Steps>
+
+## When you change how avif encodes
+
+The cache cannot see that your code has changed. Set `ENCODER_ID` in the `constants.ts` of your copy, and give it a new value with every such change:
+
+```ts tools/avif/constants.ts
+ENCODER_ID: 'my-avif-1',
+```
+
+Without it, the cache and the lock keep serving the files your old code made.
