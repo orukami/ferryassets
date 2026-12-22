@@ -5,6 +5,13 @@ icon: 'clock-rotate-left'
 rss: true
 ---
 
+<Update label="2.0.0" description="December 22, 2026" tags={["copy", "Breaking"]}>
+  **Breaking**
+
+  - [`copy`](/outputs/copy#good-to-know) fails the run when the directory of a target inside the repository is missing, instead of skipping it with a warning. Such a directory is usually ignored by git, so it is missing in a fresh checkout or a new worktree. Create it and keep a tracked file in it, such as `.gitkeep`. See [troubleshooting](/reference/troubleshooting).
+  - A target outside the repository, in another repository that is not on this machine, is still skipped with a warning.
+</Update>
+
 <Update label="1.2.0" description="December 22, 2026" tags={["copy"]}>
   - [`copy`](/outputs/copy#a-whole-folder) can copy every file of its folder into one place with `to`, picked by `include` and `exclude` globs, so a new file needs no change of the config.
   - When you delete a source, the next run removes its copy too. The copies are recorded in [`ferryassets.lock.json`](/config/lock) next to the config.
